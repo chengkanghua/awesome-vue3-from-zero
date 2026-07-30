@@ -84,4 +84,12 @@ export const useCartStore = defineStore('cart', () => {
     decreaseQuantity,
     clearCart
   }
+}, {
+  // persist 选项：购物车持久化（刷新页面不丢失）
+  persist: {
+    key: 'cart-store',        // localStorage 的 key
+    storage: localStorage,
+    // 只持久化商品列表，计算属性无需持久化
+    paths: ['items']
+  }
 })
