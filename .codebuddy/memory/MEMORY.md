@@ -9,8 +9,8 @@
 
 ## 技术栈
 
-- Vue 3.4 + Vite 5 + **TypeScript 7.0** + Vue Router 4 + Pinia 2.1
-- TS 7.0（2026-07-08 发布）：Go 重写编译器，10 倍编译速度，并行构建，strict/module=esnext 默认
+- Vue 3.4 + Vite 5 + **TypeScript 5.4**（package.json 实际锁定 `typescript: ^5.4.2`、`vite: ^5.1.6`、`vue: ^3.4.21`、`vue-router: ^4.3.0`、`pinia: ^2.1.7`、`pinia-plugin-persistedstate: ^3.2.1`）
+- ⚠️ 注意：早期记忆曾记成 "TypeScript 7.0（Go 编译器）"，与 package.json 实际版本不符，已更正为 5.4。README 与文档一律以 package.json 为准。
 - 每个 `.vue` 文件只能有一个 `<script setup>` 块
 - SFC 子组件提取到独立文件，避免多 `<script setup>` 问题
 - 教学 Demo 使用"注释说明 + 可交互按钮 + 运行结果展示"模式
