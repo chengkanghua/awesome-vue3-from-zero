@@ -3,12 +3,14 @@
  * ============================================
  *  模块九：项目实战（5~7天）
  * ============================================
- * 三个完整项目，综合运用前面所有模块的知识
+ * 四个完整项目方向，综合运用前面所有模块的知识：
+ *  - Todo 待办项目
+ *  - 后台管理系统
+ *  - 移动端 H5 商城
+ *  - 全栈 Vue3 + Node 项目
  */
 
-import { ref, computed } from 'vue'
-
-const activeProject = ref<'todo' | 'admin' | 'shop'>('todo')
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 
 // ==================== 项目一：TodoList ====================
 interface Todo {
@@ -126,222 +128,637 @@ function changeQty(id: number, delta: number) {
 }
 const cartTotal = computed(() => cart.value.reduce((s, c) => s + c.price * c.qty, 0))
 const cartCount = computed(() => cart.value.reduce((s, c) => s + c.qty, 0))
+
+// ==================== TOC 目录数据 ====================
+interface TocItem {
+  id: string
+  label: string
+}
+const tocData: TocItem[] = [
+  { id: 'prac-todo', label: '1. Todo 待办项目' },
+  { id: 'prac-admin', label: '2. 后台管理系统' },
+  { id: 'prac-shop', label: '3. 移动端 H5 商城' },
+  { id: 'prac-fullstack', label: '4. 全栈 Vue3 + Node' },
+  { id: 'prac-tips', label: '💡 实战建议' },
+]
+
+// ==================== TOC 交互逻辑 ====================
+const activeId = ref<string>('prac-todo')
+const tocSidebarVisible = ref(true)
+
+function scrollToSection(tocId: string): void {
+  const el = document.getElementById(tocId)
+  if (el) {
+    activeId.value = tocId
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+function toggleTocSidebar(): void {
+  tocSidebarVisible.value = !tocSidebarVisible.value
+}
+
+// ==================== IntersectionObserver 滚动联动 ====================
+let observer: IntersectionObserver | null = null
+
+onMounted(() => {
+  const targetIds = tocData.map(t => t.id)
+  const els = targetIds
+    .map(id => document.getElementById(id))
+    .filter(Boolean) as HTMLElement[]
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (visible.length > 0) {
+        activeId.value = visible[0].target.id
+      }
+    },
+    {
+      rootMargin: '-80px 0px -35% 0px',
+      threshold: 0,
+    }
+  )
+
+  els.forEach(el => observer!.observe(el))
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+})
 </script>
 
 <template>
-  <div class="module-page">
-    <h1>💼 模块九：项目实战</h1>
-    <p style="color: var(--color-text-dim); margin-bottom: 24px;">
-      三个完整实战项目，综合运用前面所有模块的知识。每个都包含完整实现。
-    </p>
+  <div class="comp-layout" :class="{ 'toc-hidden': !tocSidebarVisible }">
 
-    <!-- 项目选择 Tab -->
-    <div style="display:flex; gap:12px; margin-bottom:32px;">
-      <button class="btn" :class="activeProject==='todo'?'btn-primary':'btn-secondary'" @click="activeProject='todo'">📝 TodoList</button>
-      <button class="btn" :class="activeProject==='admin'?'btn-primary':'btn-secondary'" @click="activeProject='admin'">📊 后台管理</button>
-      <button class="btn" :class="activeProject==='shop'?'btn-primary':'btn-secondary'" @click="activeProject='shop'">🛒 移动商城</button>
-    </div>
-
-    <!-- ==================== 项目一：TodoList ==================== -->
-    <section v-if="activeProject === 'todo'">
-      <div class="section-title"><h2>📝 项目一：TodoList（CRUD + 筛选 + 持久化）</h2></div>
-      <div class="card">
-
-        <!-- 添加待办 -->
-        <div style="display:flex; gap:8px; margin-bottom:20px;">
-          <input v-model="newTodo" placeholder="添加新的待办事项..." style="flex:1;"
-                 @keyup.enter="addTodo" />
-          <button class="btn btn-primary" @click="addTodo">添加</button>
+    <!-- ========== 左侧 TOC 目录 ========== -->
+    <aside class="toc-sidebar" v-show="tocSidebarVisible">
+      <div class="toc-title">💼 项目实战目录</div>
+      <nav class="toc-nav">
+        <div
+          v-for="item in tocData"
+          :key="item.id"
+          class="toc-item"
+          :class="{ active: activeId === item.id }"
+          @click="scrollToSection(item.id)"
+        >
+          <span class="toc-label">{{ item.label }}</span>
         </div>
+      </nav>
+    </aside>
 
-        <!-- 过滤 Tab -->
-        <div style="display:flex; gap:8px; margin-bottom:16px;">
-          <button v-for="f in (['all','active','completed'] as const)" :key="f"
-                  class="btn" style="font-size:13px;"
-                  :class="todoFilter===f?'btn-primary':'btn-secondary'"
-                  @click="todoFilter=f">
-            {{ f === 'all' ? '全部' : f === 'active' ? '进行中' : '已完成' }}
-          </button>
-          <span style="margin-left:auto; font-size:13px; color:var(--color-text-dim);">
-            {{ activeCount }} 项未完成
-          </span>
-        </div>
+    <!-- TOC 折叠按钮 -->
+    <button
+      class="toc-toggle-btn"
+      @click="toggleTocSidebar"
+      :title="tocSidebarVisible ? '收起目录' : '展开目录'"
+    >
+      {{ tocSidebarVisible ? '◀' : '▶' }}
+    </button>
 
-        <!-- 待办列表 -->
-        <div v-if="filteredTodos.length === 0" style="text-align:center; padding:32px; color:var(--color-text-dim);">
-          暂无待办事项
-        </div>
-        <div v-for="todo in filteredTodos" :key="todo.id"
-             class="todo-item" :class="{ completed: todo.completed }">
-          <input type="checkbox" :checked="todo.completed" @change="toggleTodo(todo.id)" />
-          <span class="todo-text" @dblclick="toggleTodo(todo.id)">{{ todo.text }}</span>
-          <button class="btn btn-secondary" style="font-size:11px; padding:2px 8px;" @click="removeTodo(todo.id)">删除</button>
-        </div>
+    <!-- ========== 右侧主内容区 ========== -->
+    <main class="comp-content">
+      <h1>💼 模块九：项目实战</h1>
+      <p style="color: var(--color-text-dim); margin-bottom: 24px;">
+        四个由浅入深的完整项目方向，把前面所有模块的知识真正"用起来"。前三个可直接在页面里体验交互。
+      </p>
 
-        <!-- 底部操作 -->
-        <div v-if="completedCount > 0" style="margin-top:12px; text-align:right;">
-          <button class="btn btn-secondary" style="font-size:12px;" @click="clearCompleted">
-            清除已完成 ({{ completedCount }})
-          </button>
-        </div>
-      </div>
-    </section>
+      <!-- ==================== 1. Todo 待办 ==================== -->
+      <section id="prac-todo">
+        <div class="section-title"><h2>1. Todo 待办项目</h2></div>
+        <p style="color: var(--color-text-dim); line-height: 1.9; margin-bottom: 16px;">
+          最适合入门的练手项目：界面简单、逻辑闭环，却能覆盖 Vue3 最核心的<strong>增删改查 + 筛选 + 持久化</strong>。
+        </p>
 
-    <!-- ==================== 项目二：后台管理 ==================== -->
-    <section v-if="activeProject === 'admin'">
-      <div class="section-title"><h2>📊 项目二：后台管理系统（CRUD + 搜索 + 表单校验）</h2></div>
-      <div class="card">
-        <!-- 顶部操作栏 -->
-        <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center;">
-          <input v-model="searchQuery" placeholder="搜索用户..." style="flex:1; max-width:300px;" />
-          <button class="btn btn-primary" @click="showAddForm = !showAddForm">
-            {{ showAddForm ? '取消' : '+ 添加用户' }}
-          </button>
-          <span style="font-size:13px; color:var(--color-text-dim);">
-            共 {{ filteredUsers.length }} 个用户
-          </span>
-        </div>
-
-        <!-- 添加用户表单 -->
-        <div v-if="showAddForm" style="padding:16px; background:var(--color-bg); border-radius:8px; margin-bottom:16px;">
-          <h4 style="color:var(--color-warning); margin-bottom:12px;">新增用户</h4>
-          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
-            <div>
-              <label style="font-size:12px; color:var(--color-text-dim); display:block;">用户名</label>
-              <input v-model="newUser.username" placeholder="用户名" style="width:150px;" />
-            </div>
-            <div>
-              <label style="font-size:12px; color:var(--color-text-dim); display:block;">角色</label>
-              <select v-model="newUser.role" style="width:120px;">
-                <option>管理员</option>
-                <option>编辑</option>
-                <option>访客</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size:12px; color:var(--color-text-dim); display:block;">邮箱</label>
-              <input v-model="newUser.email" placeholder="email@example.com" style="width:200px;" />
-            </div>
-            <button class="btn btn-primary" style="font-size:13px;" @click="addUser">确认添加</button>
-          </div>
-          <div v-if="formError" style="color:var(--color-danger); font-size:12px; margin-top:8px;">❌ {{ formError }}</div>
-        </div>
-
-        <!-- 用户表格 -->
-        <div style="overflow-x:auto;">
-          <table style="width:100%; border-collapse:collapse; font-size:14px;">
-            <thead>
-              <tr style="background:var(--color-bg);">
-                <th style="padding:10px; text-align:left; border-bottom:1px solid var(--color-border);">用户名</th>
-                <th style="padding:10px; text-align:left; border-bottom:1px solid var(--color-border);">角色</th>
-                <th style="padding:10px; text-align:left; border-bottom:1px solid var(--color-border);">邮箱</th>
-                <th style="padding:10px; text-align:center; border-bottom:1px solid var(--color-border);">状态</th>
-                <th style="padding:10px; text-align:center; border-bottom:1px solid var(--color-border);">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="user in filteredUsers" :key="user.id" style="border-bottom:1px solid var(--color-border);">
-                <td style="padding:10px; font-weight:600;">{{ user.username }}</td>
-                <td style="padding:10px;">
-                  <span class="tag" :class="user.role==='管理员'?'tag-success':''">{{ user.role }}</span>
-                </td>
-                <td style="padding:10px; font-size:13px; color:var(--color-text-dim);">{{ user.email }}</td>
-                <td style="padding:10px; text-align:center;">
-                  <span class="tag" :class="user.status==='active'?'tag-success':'tag-danger'"
-                        style="cursor:pointer;" @click="toggleStatus(user.id)">
-                    {{ user.status === 'active' ? '✅ 正常' : '⛔ 禁用' }}
-                  </span>
-                </td>
-                <td style="padding:10px; text-align:center;">
-                  <button class="btn btn-secondary" style="font-size:11px; padding:2px 8px;" @click="deleteUser(user.id)">删除</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <div v-if="filteredUsers.length === 0" style="text-align:center; padding:32px; color:var(--color-text-dim);">
-            没有匹配的用户
+        <div class="card">
+          <h3 style="margin-top:0;">✅ 覆盖知识点</h3>
+          <div class="kp-grid">
+            <span class="kp">v-if / v-for 条件与列表渲染</span>
+            <span class="kp">v-model 表单双向绑定</span>
+            <span class="kp">组件拆分 + props / emit 父子通信</span>
+            <span class="kp">localStorage 持久化（CRUD 落地）</span>
+            <span class="kp">computed 筛选 / 状态统计</span>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ==================== 项目三：移动商城 ==================== -->
-    <section v-if="activeProject === 'shop'">
-      <div class="section-title"><h2>🛒 项目三：移动商城（商品展示 + 购物车）</h2></div>
-
-      <!-- 购物车图标 -->
-      <div style="text-align:right; margin-bottom:16px;">
-        <button class="btn btn-primary" @click="cart.length ? false : undefined" style="position:relative;">
-          🛒 购物车
-          <span v-if="cartCount > 0" style="position:absolute; top:-6px; right:-8px; background:var(--color-danger);
-            color:white; font-size:11px; width:20px; height:20px; border-radius:50%; display:flex;
-            align-items:center; justify-content:center;">{{ cartCount }}</span>
-        </button>
-      </div>
-
-      <!-- 商品网格 -->
-      <div class="product-grid">
-        <div v-for="product in products" :key="product.id" class="product-card">
-          <div class="product-emoji">{{ product.emoji }}</div>
-          <h4>{{ product.name }}</h4>
-          <p style="font-size:13px; color:var(--color-text-dim); margin-bottom:8px;">{{ product.desc }}</p>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="color:var(--color-primary); font-size:20px; font-weight:700;">¥{{ product.price }}</span>
-            <button class="btn btn-primary" style="font-size:13px;" @click="addToCart(product)">
-              + 加入购物车
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">🎮 可交互 Demo</h3>
+          <div style="display:flex; gap:8px; margin-bottom:20px;">
+            <input v-model="newTodo" placeholder="添加新的待办事项..." style="flex:1;"
+                   @keyup.enter="addTodo" />
+            <button class="btn btn-primary" @click="addTodo">添加</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:16px;">
+            <button v-for="f in (['all','active','completed'] as const)" :key="f"
+                    class="btn" style="font-size:13px;"
+                    :class="todoFilter===f?'btn-primary':'btn-secondary'"
+                    @click="todoFilter=f">
+              {{ f === 'all' ? '全部' : f === 'active' ? '进行中' : '已完成' }}
+            </button>
+            <span style="margin-left:auto; font-size:13px; color:var(--color-text-dim);">
+              {{ activeCount }} 项未完成
+            </span>
+          </div>
+          <div v-if="filteredTodos.length === 0" style="text-align:center; padding:32px; color:var(--color-text-dim);">
+            暂无待办事项
+          </div>
+          <div v-for="todo in filteredTodos" :key="todo.id"
+               class="todo-item" :class="{ completed: todo.completed }">
+            <input type="checkbox" :checked="todo.completed" @change="toggleTodo(todo.id)" />
+            <span class="todo-text" @dblclick="toggleTodo(todo.id)">{{ todo.text }}</span>
+            <button class="btn btn-secondary" style="font-size:11px; padding:2px 8px;" @click="removeTodo(todo.id)">删除</button>
+          </div>
+          <div v-if="completedCount > 0" style="margin-top:12px; text-align:right;">
+            <button class="btn btn-secondary" style="font-size:12px;" @click="clearCompleted">
+              清除已完成 ({{ completedCount }})
             </button>
           </div>
         </div>
-      </div>
 
-      <!-- 购物车列表 -->
-      <div v-if="cart.length > 0" class="card" style="margin-top:24px;">
-        <h4 style="color:var(--color-warning); margin-bottom:16px;">🛒 购物车</h4>
-        <div v-for="item in cart" :key="item.id"
-             style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--color-border);">
-          <span style="font-size:24px;">{{ item.emoji }}</span>
-          <div style="flex:1;">
-            <strong>{{ item.name }}</strong>
-            <span style="color:var(--color-text-dim); font-size:13px; margin-left:8px;">¥{{ item.price }}</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button class="btn btn-secondary" style="font-size:12px; padding:2px 6px;" @click="changeQty(item.id, -1)">-</button>
-            <span>{{ item.qty }}</span>
-            <button class="btn btn-secondary" style="font-size:12px; padding:2px 6px;" @click="changeQty(item.id, 1)">+</button>
-          </div>
-          <span style="color:var(--color-primary); font-weight:700; min-width:60px; text-align:right;">¥{{ item.price * item.qty }}</span>
-          <button class="btn btn-secondary" style="font-size:11px; padding:2px 8px;" @click="removeFromCart(item.id)">删除</button>
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">💾 localStorage 持久化要点</h3>
+          <pre v-pre><code>// 保存：列表变化即写入
+watch(todos, (val) => {
+  localStorage.setItem('todos', JSON.stringify(val))
+}, { deep: true })
+
+// 读取：初始化时还原
+const saved = localStorage.getItem('todos')
+if (saved) todos.value = JSON.parse(saved)</code></pre>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;
-          padding-top:12px; border-top:2px solid var(--color-primary);">
-          <span style="font-size:14px;">共 {{ cartCount }} 件商品</span>
-          <span style="font-size:22px; font-weight:700; color:var(--color-primary);">合计：¥{{ cartTotal }}</span>
+      </section>
+
+      <!-- ==================== 2. 后台管理 ==================== -->
+      <section id="prac-admin">
+        <div class="section-title"><h2>2. 后台管理系统</h2></div>
+        <p style="color: var(--color-text-dim); line-height: 1.9; margin-bottom: 16px;">
+          企业级项目的中坚：围绕<strong>登录鉴权 + 表格 CRUD + 权限控制</strong>展开，是面试与工作中最高频的场景。
+        </p>
+
+        <div class="card">
+          <h3 style="margin-top:0;">✅ 覆盖知识点</h3>
+          <div class="kp-grid">
+            <span class="kp">Vite + TS7 工程架构 / 全局类型体系</span>
+            <span class="kp">路由嵌套 + 路由守卫 + 权限控制 + 动态路由</span>
+            <span class="kp">Pinia 全局状态（登录 / 权限）</span>
+            <span class="kp">表单校验 + 表格分页 + 弹窗封装</span>
+            <span class="kp">树形组件 / ECharts 数据可视化</span>
+            <span class="kp">全局 axios 拦截 / 统一错误处理 / loading</span>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 底部导航 -->
-    <section style="margin-top:48px;">
-      <div class="section-title"><h2>💡 实战建议</h2></div>
-      <div class="card">
-        <ol style="padding-left:20px; color:var(--color-text-dim); line-height:2.2;">
-          <li><strong>先做 TodoList</strong> —— 从最简单的 CRUD + 筛选开始，建立手感</li>
-          <li><strong>再做后台管理</strong> —— 理解表格操作、表单校验、数据筛选</li>
-          <li><strong>最后做商城</strong> —— 综合运用所有知识，注重用户交互体验</li>
-          <li>每做完一个，<strong>尝试加一点自己的功能</strong>（比如 Todo 加截止日期，后台加分页，商城加搜索）</li>
-        </ol>
-      </div>
-    </section>
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">🎮 可交互 Demo（用户表格）</h3>
+          <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center;">
+            <input v-model="searchQuery" placeholder="搜索用户..." style="flex:1; max-width:300px;" />
+            <button class="btn btn-primary" @click="showAddForm = !showAddForm">
+              {{ showAddForm ? '取消' : '+ 添加用户' }}
+            </button>
+            <span style="font-size:13px; color:var(--color-text-dim);">
+              共 {{ filteredUsers.length }} 个用户
+            </span>
+          </div>
+          <div v-if="showAddForm" style="padding:16px; background:var(--color-bg); border-radius:8px; margin-bottom:16px;">
+            <h4 style="color:var(--color-warning); margin-bottom:12px;">新增用户</h4>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+              <div>
+                <label style="font-size:12px; color:var(--color-text-dim); display:block;">用户名</label>
+                <input v-model="newUser.username" placeholder="用户名" style="width:150px;" />
+              </div>
+              <div>
+                <label style="font-size:12px; color:var(--color-text-dim); display:block;">角色</label>
+                <select v-model="newUser.role" style="width:120px;">
+                  <option>管理员</option>
+                  <option>编辑</option>
+                  <option>访客</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:12px; color:var(--color-text-dim); display:block;">邮箱</label>
+                <input v-model="newUser.email" placeholder="email@example.com" style="width:200px;" />
+              </div>
+              <button class="btn btn-primary" style="font-size:13px;" @click="addUser">确认添加</button>
+            </div>
+            <div v-if="formError" style="color:var(--color-danger); font-size:12px; margin-top:8px;">❌ {{ formError }}</div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:14px;">
+              <thead>
+                <tr style="background:var(--color-bg);">
+                  <th style="padding:10px; text-align:left; border-bottom:1px solid var(--color-border);">用户名</th>
+                  <th style="padding:10px; text-align:left; border-bottom:1px solid var(--color-border);">角色</th>
+                  <th style="padding:10px; text-align:left; border-bottom:1px solid var(--color-border);">邮箱</th>
+                  <th style="padding:10px; text-align:center; border-bottom:1px solid var(--color-border);">状态</th>
+                  <th style="padding:10px; text-align:center; border-bottom:1px solid var(--color-border);">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="user in filteredUsers" :key="user.id" style="border-bottom:1px solid var(--color-border);">
+                  <td style="padding:10px; font-weight:600;">{{ user.username }}</td>
+                  <td style="padding:10px;">
+                    <span class="tag" :class="user.role==='管理员'?'tag-success':''">{{ user.role }}</span>
+                  </td>
+                  <td style="padding:10px; font-size:13px; color:var(--color-text-dim);">{{ user.email }}</td>
+                  <td style="padding:10px; text-align:center;">
+                    <span class="tag" :class="user.status==='active'?'tag-success':'tag-danger'"
+                          style="cursor:pointer;" @click="toggleStatus(user.id)">
+                      {{ user.status === 'active' ? '✅ 正常' : '⛔ 禁用' }}
+                    </span>
+                  </td>
+                  <td style="padding:10px; text-align:center;">
+                    <button class="btn btn-secondary" style="font-size:11px; padding:2px 8px;" @click="deleteUser(user.id)">删除</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div v-if="filteredUsers.length === 0" style="text-align:center; padding:32px; color:var(--color-text-dim);">
+              没有匹配的用户
+            </div>
+          </div>
+        </div>
 
-    <div style="text-align:center; margin-top:40px;">
-      <router-link to="/08-advanced" class="btn btn-secondary" style="margin-right:12px;">← 进阶生态</router-link>
-      <router-link to="/" class="btn btn-secondary" style="margin-right:12px;">🏠 首页</router-link>
-      <router-link to="/10-deploy" class="btn btn-primary">下一模块：上线优化 →</router-link>
-    </div>
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">🔐 路由守卫 + 动态路由（核心）</h3>
+          <pre v-pre><code>// router/guards.ts —— 登录与权限拦截
+router.beforeEach((to, from, next) => {
+  const userStore = useUserStore()
+  if (to.meta.requiresAuth && !userStore.token) {
+    return next('/login')                 // 未登录跳登录
+  }
+  if (to.meta.roles && !to.meta.roles.includes(userStore.role)) {
+    return next('/403')                   // 无权限跳 403
+  }
+  next()
+})
+
+// 动态路由：根据后端返回的菜单生成可访问路由
+userStore.menus.forEach(m => {
+  router.addRoute('layout', {
+    path: m.path,
+    component: () => import(`@/views/${m.component}.vue`),
+  })
+})</code></pre>
+        </div>
+      </section>
+
+      <!-- ==================== 3. 移动端 H5 商城 ==================== -->
+      <section id="prac-shop">
+        <div class="section-title"><h2>3. 移动端 H5 商城</h2></div>
+        <p style="color: var(--color-text-dim); line-height: 1.9; margin-bottom: 16px;">
+          聚焦<strong>移动端体验与跨页面数据同步</strong>：适配、轮播、下拉刷新、购物车持久化，是 C 端项目的综合训练。
+        </p>
+
+        <div class="card">
+          <h3 style="margin-top:0;">✅ 覆盖知识点</h3>
+          <div class="kp-grid">
+            <span class="kp">移动端适配（flex/grid + rem）</span>
+            <span class="kp">轮播图 / 下拉刷新 / 上拉加载 / 懒加载</span>
+            <span class="kp">商品详情 / 购物车 / 结算 / 订单逻辑</span>
+            <span class="kp">Pinia 购物车持久化 + 跨页面同步</span>
+            <span class="kp">自定义 / 通用组件封装思想</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">🎮 可交互 Demo（商品 + 购物车）</h3>
+          <div style="text-align:right; margin-bottom:16px;">
+            <button class="btn btn-primary" style="position:relative;">
+              🛒 购物车
+              <span v-if="cartCount > 0" style="position:absolute; top:-6px; right:-8px; background:var(--color-danger);
+                color:white; font-size:11px; width:20px; height:20px; border-radius:50%; display:flex;
+                align-items:center; justify-content:center;">{{ cartCount }}</span>
+            </button>
+          </div>
+          <div class="product-grid">
+            <div v-for="product in products" :key="product.id" class="product-card">
+              <div class="product-emoji">{{ product.emoji }}</div>
+              <h4>{{ product.name }}</h4>
+              <p style="font-size:13px; color:var(--color-text-dim); margin-bottom:8px;">{{ product.desc }}</p>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:var(--color-primary); font-size:20px; font-weight:700;">¥{{ product.price }}</span>
+                <button class="btn btn-primary" style="font-size:13px;" @click="addToCart(product)">+ 加入购物车</button>
+              </div>
+            </div>
+          </div>
+          <div v-if="cart.length > 0" style="margin-top:24px;">
+            <h4 style="color:var(--color-warning); margin-bottom:16px;">🛒 购物车</h4>
+            <div v-for="item in cart" :key="item.id"
+                 style="display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--color-border);">
+              <span style="font-size:24px;">{{ item.emoji }}</span>
+              <div style="flex:1;">
+                <strong>{{ item.name }}</strong>
+                <span style="color:var(--color-text-dim); font-size:13px; margin-left:8px;">¥{{ item.price }}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button class="btn btn-secondary" style="font-size:12px; padding:2px 6px;" @click="changeQty(item.id, -1)">-</button>
+                <span>{{ item.qty }}</span>
+                <button class="btn btn-secondary" style="font-size:12px; padding:2px 6px;" @click="changeQty(item.id, 1)">+</button>
+              </div>
+              <span style="color:var(--color-primary); font-weight:700; min-width:60px; text-align:right;">¥{{ item.price * item.qty }}</span>
+              <button class="btn btn-secondary" style="font-size:11px; padding:2px 8px;" @click="removeFromCart(item.id)">删除</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;
+              padding-top:12px; border-top:2px solid var(--color-primary);">
+              <span style="font-size:14px;">共 {{ cartCount }} 件商品</span>
+              <span style="font-size:22px; font-weight:700; color:var(--color-primary);">合计：¥{{ cartTotal }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">📱 移动端 rem 适配 & 购物车持久化</h3>
+          <pre v-pre><code>// rem 适配：以 375 设计稿为基准，1rem = 屏宽/10
+(function () {
+  const setRem = () => {
+    document.documentElement.style.fontSize = (document.documentElement.clientWidth / 10) + 'px'
+  }
+  setRem()
+  window.addEventListener('resize', setRem)
+})()
+
+// Pinia 购物车 + 持久化（刷新不丢）
+export const useCartStore = defineStore('cart', () => {
+  const items = ref(JSON.parse(localStorage.getItem('cart') || '[]'))
+  function add(product: Product) { /* ... */ }
+  watch(items, v => localStorage.setItem('cart', JSON.stringify(v)), { deep: true })
+  return { items, add }
+})</code></pre>
+        </div>
+      </section>
+
+      <!-- ==================== 4. 全栈 Vue3 + Node ==================== -->
+      <section id="prac-fullstack">
+        <div class="section-title"><h2>4. 全栈 Vue3 + Node 项目</h2></div>
+        <p style="color: var(--color-text-dim); line-height: 1.9; margin-bottom: 16px;">
+          打通前后端：前端负责界面与调用，Node 负责接口、鉴权与数据存储，体验真实工程的<strong>联调与部署闭环</strong>。
+        </p>
+
+        <div class="card">
+          <h3 style="margin-top:0;">✅ 覆盖知识点</h3>
+          <div class="kp-grid">
+            <span class="kp">前后端联调 + axios 封装 + TS 接口类型统一</span>
+            <span class="kp">JWT token 签发 / 鉴权 / 过期刷新</span>
+            <span class="kp">Node 文件操作 + JSON 模拟数据库 CRUD</span>
+            <span class="kp">跨域处理 + 请求拦截 + 统一响应格式</span>
+            <span class="kp">打包 + 服务器部署 + 线上环境适配</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">🧩 前端：axios 封装（拦截 + 统一错误）</h3>
+          <pre v-pre><code>// src/utils/request.ts
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
+
+const request = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  timeout: 10000,
+})
+
+// 请求拦截：注入 token + 全局 loading
+request.interceptors.request.use(config => {
+  const token = localStorage.getItem('token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+// 响应拦截：统一拆包 + 错误处理
+request.interceptors.response.use(
+  res => res.data,
+  err => {
+    ElMessage.error(err.response?.data?.message ?? '请求失败')
+    return Promise.reject(err)
+  }
+)
+export default request</code></pre>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">🛡️ 后端：Express + JWT 鉴权 + JSON 数据库</h3>
+          <pre v-pre><code>// server/index.ts
+import express from 'express'
+import jwt from 'jsonwebtoken'
+import cors from 'cors'
+import { readDB, writeDB } from './db'
+
+const app = express()
+app.use(cors(), express.json())
+
+// 登录：校验后签发 token
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body
+  const user = readDB().users.find(u => u.username === username)
+  if (!user || user.password !== password)
+    return res.status(401).json({ code: 1, message: '账号或密码错误' })
+  const token = jwt.sign({ id: user.id, role: user.role }, 'SECRET', { expiresIn: '2h' })
+  res.json({ code: 0, data: { token, user } })
+})
+
+// 鉴权中间件
+function auth(req, res, next) {
+  const token = req.headers.authorization?.split(' ')[1]
+  try { req.user = jwt.verify(token, 'SECRET'); next() }
+  catch { res.status(401).json({ code: 1, message: 'token 已失效' }) }
+}
+
+// 受保护接口：CRUD
+app.get('/api/todos', auth, (req, res) => {
+  res.json({ code: 0, data: readDB().todos })
+})
+app.listen(3000, () => console.log('API on http://localhost:3000'))</code></pre>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3 style="margin-top:0;">🗄️ JSON 模拟数据库 & 跨域</h3>
+          <pre v-pre><code>// server/db.ts —— 用文件模拟数据库
+import fs from 'fs'
+const FILE = './data.json'
+export const readDB = () => JSON.parse(fs.readFileSync(FILE, 'utf-8'))
+export const writeDB = (data) =>
+  fs.writeFileSync(FILE, JSON.stringify(data, null, 2))
+
+// 跨域：开发环境 vite.config.ts 代理（避免 CORS）
+server: {
+  proxy: {
+    '/api': { target: 'http://localhost:3000', changeOrigin: true }
+  }
+}
+
+// 过期刷新：用 refreshToken 换发新 accessToken（双 token 机制）</code></pre>
+        </div>
+      </section>
+
+      <!-- ==================== 实战建议 ==================== -->
+      <section id="prac-tips">
+        <div class="section-title"><h2>💡 实战建议</h2></div>
+        <div class="card">
+          <ol style="padding-left:20px; color:var(--color-text-dim); line-height:2.2;">
+            <li><strong>先做 TodoList</strong> —— 从最简单的 CRUD + 筛选开始，建立手感</li>
+            <li><strong>再做后台管理</strong> —— 理解表格操作、表单校验、鉴权与权限控制</li>
+            <li><strong>接着做 H5 商城</strong> —— 综合运用组件封装、状态持久化与移动端适配</li>
+            <li><strong>挑战全栈项目</strong> —— 自己写 Node 接口，体会前后端联调与部署闭环</li>
+            <li>每做完一个，<strong>尝试加一点自己的功能</strong>（如 Todo 加截止日期、后台加分页、商城加搜索）</li>
+          </ol>
+        </div>
+
+        <div style="text-align:center; margin-top:40px;">
+          <router-link to="/08-advanced" class="btn btn-secondary" style="margin-right:12px;">← 进阶生态</router-link>
+          <router-link to="/" class="btn btn-secondary" style="margin-right:12px;">🏠 首页</router-link>
+          <router-link to="/10-deploy" class="btn btn-primary">下一模块：上线优化 →</router-link>
+        </div>
+      </section>
+    </main>
   </div>
 </template>
 
 <style scoped>
+/* ========== 布局：左侧 TOC + 右侧内容 ========== */
+.comp-layout {
+  display: flex;
+  min-height: calc(100vh - 56px);
+}
+
+/* ========== 左侧 TOC 侧边栏 ========== */
+.toc-sidebar {
+  position: sticky;
+  top: 56px;
+  width: 230px;
+  min-width: 230px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+  padding: 20px 12px;
+  border-right: 1px solid var(--color-border, #e5e7eb);
+  background: var(--color-bg, #f9fafb);
+  z-index: 10;
+}
+.toc-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-primary, #10b981);
+  margin-bottom: 12px;
+  padding: 0 8px;
+}
+.toc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.toc-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--color-text-dim, #666);
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.toc-item:hover {
+  background: var(--color-bg-hover, rgba(0,0,0,0.05));
+  color: var(--color-text, #333);
+}
+.toc-item.active {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--color-primary, #10b981);
+  font-weight: 600;
+}
+.toc-label {
+  line-height: 1.5;
+}
+
+/* ========== TOC 折叠按钮 ========== */
+.toc-toggle-btn {
+  position: sticky;
+  top: 56px;
+  left: 0;
+  width: 20px;
+  height: 40px;
+  align-self: flex-start;
+  background: var(--color-bg, #f9fafb);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+  font-size: 10px;
+  color: var(--color-text-dim, #666);
+  z-index: 10;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.toc-toggle-btn:hover {
+  background: var(--color-bg-hover, rgba(0,0,0,0.05));
+}
+.toc-hidden .toc-sidebar {
+  display: none;
+}
+.toc-hidden .toc-toggle-btn {
+  position: fixed;
+  left: 0;
+  top: 60px;
+}
+
+/* ========== 主内容区 ========== */
+.comp-content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px 10px;
+  max-width: 1100px;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 900px) {
+  .comp-layout { flex-direction: column; }
+  .toc-sidebar {
+    position: static;
+    width: 100%;
+    min-width: unset;
+    height: auto;
+    max-height: 35vh;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border, #e5e7eb);
+  }
+  .toc-toggle-btn { display: none; }
+  .toc-hidden .toc-sidebar { display: block; }
+  .comp-content { padding: 20px 16px; }
+}
+
+/* ========== 内容样式 ========== */
+.section-title { margin: 8px 0 16px; border-left: 4px solid var(--color-primary, #10b981); padding-left: 12px; }
+.card {
+  background: var(--color-bg-card, #1e293b);
+  border: 1px solid var(--color-border, #334155);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.card h3 { color: var(--color-text, #e2e8f0); margin-bottom: 10px; }
+pre {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 8px 0;
+}
+code { font-family: 'Fira Code', Consolas, monospace; }
+
+/* 知识点标签 */
+.kp-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.kp {
+  font-size: 13px;
+  color: var(--color-primary, #10b981);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
 /* TodoList 样式 */
 .todo-item {
   display: flex;
