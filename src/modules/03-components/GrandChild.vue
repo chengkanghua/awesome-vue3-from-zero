@@ -3,6 +3,7 @@ import { inject, computed, ref } from 'vue'
 import type { Ref } from 'vue'
 
 // inject 获取祖先提供的数据（跨越多层组件）
+//<Ref<string>> — 泛型，声明取出来的类型  //'theme' — 注入的 key  // ref('dark') — 默认值
 const theme = inject<Ref<string>>('theme', ref('dark'))
 const version = inject<string>('appVersion', 'unknown')
 

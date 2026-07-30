@@ -7190,7 +7190,7 @@ onBeforeUnmount(() => { observer?.disconnect() })
 .ts-demos-content {
   flex: 1;
   min-width: 0;
-  padding: 32px 40px;
+  padding: 32px 10px;
   max-width: 1100px;
 }
 

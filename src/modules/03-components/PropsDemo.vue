@@ -33,7 +33,7 @@ function handleReply(message: string) {
         <p>父组件消息：<strong>{{ parentMessage }}</strong></p>
         <p v-if="childReply" style="color:var(--color-warning);">
           子组件回复：<strong>{{ childReply }}</strong>
-        </p>
+        </p>value
 
         <!-- 传递 Props 给子组件 -->
         <ChildComponent
