@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
             Vue3 推荐用<strong>泛型语法</strong>声明 Props——类型即约束，无需运行时 options 校验对象，
             既能获得编译期类型检查，又更简洁。
           </p>
-          <pre><code>// ✅ 纯 TS 写法：类型即约束，编译期生效
+          <pre v-code><code>// ✅ 纯 TS 写法：类型即约束，编译期生效
 interface Props {
   title: string
   size?: 'small' | 'large'
@@ -138,7 +138,7 @@ const props = defineProps({
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">1.2 复杂对象 / 枚举 / 联合类型 props 约束</h3>
-          <pre><code>// 枚举
+          <pre v-code><code>// 枚举
 enum Status { Pending = 'pending', Done = 'done' }
 
 // 联合类型 + 复杂对象 + 数组
@@ -159,7 +159,7 @@ const props = defineProps&lt;Props&gt;()
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">1.3 defineEmits 事件名 + 参数完整 TS 约束</h3>
-          <pre><code>// 事件名 + 载荷元组，参数类型严格约束
+          <pre v-code><code>// 事件名 + 载荷元组，参数类型严格约束
 const emit = defineEmits&lt;{
   change: [value: string]                          // 一个参数
   submit: [data: { name: string; age: number }]   // 对象参数
@@ -177,7 +177,7 @@ emit('unknown')           // ❌ 未定义的事件！</code></pre>
             <code>withDefaults</code> 给可选 prop 设默认值，且<strong>推导出的类型精准</strong>——
             设了默认值的字段变为"必填可用的具体值类型"，引用类型必须用工厂函数。
           </p>
-          <pre><code>const props = withDefaults(defineProps&lt;Props&gt;(), {
+          <pre v-code><code>const props = withDefaults(defineProps&lt;Props&gt;(), {
   size: 'small',                 // 基本类型直接给
   tags: () =&gt; [],                 // 引用类型用工厂函数
   user: () =&gt; ({ id: 0, name: '', role: 'guest' })
@@ -196,7 +196,7 @@ emit('unknown')           // ❌ 未定义的事件！</code></pre>
             给定初始值时 TS <strong>自动推导</strong>（推荐）；初始值无法推导（如空值、复杂结构）时，用
             <code>ref&lt;T&gt;()</code> <strong>手动指定泛型</strong>。
           </p>
-          <pre><code>import { ref } from 'vue'
+          <pre v-code><code>import { ref } from 'vue'
 
 // 自动推导（TS 足够聪明，推荐）
 const autoStr = ref('world')     // Ref&lt;string&gt;
@@ -210,7 +210,7 @@ const todo = ref&lt;Todo&gt;({ id: 1, text: '学 TS', done: false })</code></pre
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">2.2 ref 数组 / 对象 / 空初始值泛型写法</h3>
-          <pre><code>// 数组泛型
+          <pre v-code><code>// 数组泛型
 const list = ref&lt;string[]&gt;([])            // 空数组也要标类型
 const users = ref&lt;User[]&gt;([])
 
@@ -226,7 +226,7 @@ const id = ref&lt;number&gt;()                   // 不带初始值，必须标 
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">2.3 reactive 复杂对象类型约束 &amp; 默认值类型匹配</h3>
-          <pre><code>import { reactive } from 'vue'
+          <pre v-code><code>import { reactive } from 'vue'
 
 // reactive 自动深层推导
 const user = reactive({
@@ -257,7 +257,7 @@ const config = reactive&lt;AppConfig&gt;({
             给子组件加 <code>ref</code>，类型用 <code>InstanceType&lt;typeof ChildComp&gt;</code>，
             TS 能<strong>精准识别实例上的属性与方法</strong>并自动提示。
           </p>
-          <pre><code>import MyModal from './MyModal.vue'
+          <pre v-code><code>import MyModal from './MyModal.vue'
 import type { Ref } from 'vue'
 
 // 组件实例的精准类型
@@ -271,7 +271,7 @@ const modalRef = ref&lt;InstanceType&lt;typeof MyModal&gt; | null&gt;(null)
             <code>&lt;script setup&gt;</code> 默认封闭，必须 <code>defineExpose</code> 暴露；
             暴露的内容会<strong>自动成为实例类型的可见成员</strong>，父组件调用时类型安全。
           </p>
-          <pre><code>// MyModal.vue（子组件）
+          <pre v-code><code>// MyModal.vue（子组件）
 const visible = ref(false)
 function open() { visible.value = true }
 function close() { visible.value = false }
@@ -281,7 +281,7 @@ defineExpose({ open, close })</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">3.3 父组件调用子组件方法类型安全</h3>
-          <pre><code>// 父组件中调用 —— 参数/返回值都有类型检查
+          <pre v-code><code>// 父组件中调用 —— 参数/返回值都有类型检查
 modalRef.value?.open()             // ✅ 类型正确
 modalRef.value?.open(123)          // ❌ 参数类型错误
 modalRef.value?.unknownMethod()    // ❌ 未暴露的方法不存在</code></pre>
@@ -301,7 +301,7 @@ modalRef.value?.unknownMethod()    // ❌ 未暴露的方法不存在</code></pr
             Setup Store 用 <code>ref/computed</code> 定义，TS <strong>自动推导</strong>所有类型，
             不需要任何额外标注（对比 Vuex 要写一堆类型声明）。
           </p>
-          <pre><code>export const useCounterStore = defineStore('counter', () => {
+          <pre v-code><code>export const useCounterStore = defineStore('counter', () => {
   const count = ref(0)                          // 推导 number
   const doubleCount = computed(() =&gt; count.value * 2)  // 推导 number
   function increment() { count.value++ }        // 推导 () =&gt; void
@@ -311,7 +311,7 @@ modalRef.value?.unknownMethod()    // ❌ 未暴露的方法不存在</code></pr
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">4.2 state / getters / actions 全自动类型提示</h3>
-          <pre><code>const counterStore = useCounterStore()
+          <pre v-code><code>const counterStore = useCounterStore()
 counterStore.count          // number（state）
 counterStore.doubleCount    // number（getter）
 counterStore.increment()    // () =&gt; void（action）
@@ -325,7 +325,7 @@ const { count, doubleCount } = storeToRefs(counterStore)</code></pre>
             一个 store 内调用另一个 store，<strong>类型全自动联动</strong>——A store 的返回类型变化会
             立刻反映到 B store 的调用处，全局状态类型始终统一。
           </p>
-          <pre><code>// cart.ts 内调用 user store
+          <pre v-code><code>// cart.ts 内调用 user store
 import { useUserStore } from './user'
 export const useCartStore = defineStore('cart', () =&gt; {
   function checkout() {
@@ -347,7 +347,7 @@ export const useCartStore = defineStore('cart', () =&gt; {
             通过 <code>declare module 'vue-router'</code> 扩展 <code>RouteMeta</code> 接口，
             路由配置里的 <code>meta</code> 字段就获得<strong>全局类型提示与校验</strong>。
           </p>
-          <pre><code>// src/env.d.ts 或 types 目录
+          <pre v-code><code>// src/env.d.ts 或 types 目录
 import 'vue-router'
 
 declare module 'vue-router' {
@@ -371,7 +371,7 @@ declare module 'vue-router' {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">5.2 路由参数 params / query 类型约束</h3>
-          <pre><code>// params 默认类型是 Record&lt;string, string | string[]&gt;
+          <pre v-code><code>// params 默认类型是 Record&lt;string, string | string[]&gt;
 const route = useRoute()
 const id = route.params.id as string        // 断言为具体类型
 
@@ -383,7 +383,7 @@ const q = route.query.page as string | undefined</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">5.3 useRoute / useRouter 完整 TS 类型支持</h3>
-          <pre><code>import { useRoute, useRouter } from 'vue-router'
+          <pre v-code><code>import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()      // RouteLocationNormalizedLoaded
 const router = useRouter()    // Router（push/replace 等都有类型）
@@ -413,7 +413,7 @@ router.beforeEach((to, from) =&gt; {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">6.2 扩展 Window 全局变量 &amp; Vite 环境变量</h3>
-          <pre><code>// src/env.d.ts
+          <pre v-code><code>// src/env.d.ts
 /// &lt;reference types="vite/client" /&gt;
 
 // 1) Vite 环境变量（import.meta.env）
@@ -436,7 +436,7 @@ declare global {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">6.3 第三方模块缺失类型自定义声明</h3>
-          <pre><code>// 某库没有 TS 类型时，自定义声明（避免 any 满天飞）
+          <pre v-code><code>// 某库没有 TS 类型时，自定义声明（避免 any 满天飞）
 declare module 'legacy-lib' {
   export function oldMethod(options: Record&lt;string, unknown&gt;): void
   const defaultExport: { run: () =&gt; void }
@@ -446,7 +446,7 @@ declare module 'legacy-lib' {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">6.4 全局组件类型自动注册 &amp; 全局方法类型扩展</h3>
-          <pre><code>// 让模板里直接使用的全局组件有类型提示
+          <pre v-code><code>// 让模板里直接使用的全局组件有类型提示
 declare module 'vue' {
   interface GlobalComponents {
     BaseButton: typeof import('./components/BaseButton.vue')['default']

@@ -38,7 +38,7 @@ const currentColor = ref('#10b981')
       <h4>v-focus —— 页面加载后自动聚焦</h4>
       <!-- 使用局部指令 v-focus -->
       <input v-focus placeholder="这个输入框会自动聚焦..." style="width:300px;" />
-      <pre style="margin-top:8px; font-size:13px;"><code>// 定义局部指令
+      <pre v-code style="margin-top:8px; font-size:13px;"><code>// 定义局部指令
 const vFocus = {
   mounted(el: HTMLElement) {
     el.focus()  // 挂载后自动获取焦点
@@ -69,7 +69,7 @@ const vFocus = {
 
     <div class="demo-area">
       <h4>指令钩子函数完整列表</h4>
-      <pre style="font-size:13px;"><code>const vDemo = {
+      <pre v-code style="font-size:13px;"><code>const vDemo = {
   // 在绑定元素的 attribute 或事件监听器应用前调用
   created(el, binding, vnode) {},
   // 在元素被插入 DOM 前调用

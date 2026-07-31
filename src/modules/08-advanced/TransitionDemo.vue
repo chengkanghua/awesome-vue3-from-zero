@@ -45,7 +45,7 @@ function shuffle() {
           ✨ 淡入淡出效果
         </div>
       </Transition>
-      <pre style="margin-top:12px; font-size:12px;"><code>/* 对应 CSS 类名：.fade-enter-active / .fade-leave-active 等 */
+      <pre v-code style="margin-top:12px; font-size:12px;"><code>/* 对应 CSS 类名：.fade-enter-active / .fade-leave-active 等 */
 .fade-enter-active, .fade-leave-active {
   transition: opacity 0.5s ease;
 }

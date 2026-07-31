@@ -146,7 +146,7 @@ const showAsync = ref(false)
         <p style="font-size:13px; color:var(--color-text-dim); margin-bottom:4px;">
           📌 <strong>生产环境标准写法</strong>（去掉模拟延迟）：
         </p>
-        <pre><code>// 异步加载 —— 打包工具会自动做代码分割
+        <pre v-code><code>// 异步加载 —— 打包工具会自动做代码分割
 import { defineAsyncComponent } from 'vue'
 
 const AsyncContent = defineAsyncComponent(

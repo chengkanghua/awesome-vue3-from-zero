@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
             自定义指令对象可暴露 7 个钩子，与组件生命周期类似；最常用的两个是
             <code>mounted</code>（DOM 插入后，做初始化）和 <code>unmounted</code>（清理副作用）。
           </p>
-          <pre><code>const vDemo = {
+          <pre v-code><code>const vDemo = {
   created(el, binding, vnode) {},                  // 绑定前（属性/事件未应用）
   beforeMount(el, binding, vnode) {},              // 插入 DOM 前
   mounted(el, binding, vnode) {},                  // ★ DOM 插入后（最常用）
@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">1.2 指令参数、修饰符、值获取（binding 对象）</h3>
-          <pre><code>// 用法：v-example:arg.mod1.mod2="value"
+          <pre v-code><code>// 用法：v-example:arg.mod1.mod2="value"
 // binding 对象包含：
 //  value    —— 绑定值（"value"）
 //  arg      —— 参数（"arg"）
@@ -156,7 +156,7 @@ const vExample = {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">1.3 常用实战指令</h3>
-          <pre><code>// v-focus：自动聚焦
+          <pre v-code><code>// v-focus：自动聚焦
 const vFocus = { mounted: (el: HTMLElement) =&gt; el.focus() }
 
 // v-permission：权限控制（无权限移除元素）
@@ -239,7 +239,7 @@ const vThrottle = {
             插件是一个带 <code>install</code> 方法的对象（或本身就是函数）。<code>install(app, options)</code>
             的 <code>app</code> 是应用实例，<code>options</code> 是 <code>app.use(plugin, options)</code> 传入的配置。
           </p>
-          <pre><code>// plugins/myPlugin.ts
+          <pre v-code><code>// plugins/myPlugin.ts
 export default {
   install(app, options) {
     // 在这里扩展整个应用
@@ -253,7 +253,7 @@ app.use(myPlugin, { /* options */ })</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">2.2 全局注册组件 / 指令 / 挂载方法</h3>
-          <pre><code>install(app, options) {
+          <pre v-code><code>install(app, options) {
   // 1. 注册全局组件
   app.component('MyButton', MyButton)
 
@@ -267,7 +267,7 @@ app.use(myPlugin, { /* options */ })</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">2.3 全局 provide 注入 &amp; 全局配置</h3>
-          <pre><code>install(app, options) {
+          <pre v-code><code>install(app, options) {
   // 全局 provide，任意后代组件 inject 获取
   app.provide('apiBaseUrl', options.apiBaseUrl)
 
@@ -325,7 +325,7 @@ const http = inject('http')</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">3.3 动态目标 / 条件传送 / 多 Teleport</h3>
-          <pre><code>&lt;!-- 动态目标：绑定变量 --&gt;
+          <pre v-code><code>&lt;!-- 动态目标：绑定变量 --&gt;
 &lt;Teleport :to="targetSelector"&gt; ... &lt;/Teleport&gt;
 
 &lt;!-- 条件传送：disabled 时原位渲染，否则传送 --&gt;
@@ -342,7 +342,7 @@ const http = inject('http')</code></pre>
             标准做法：弹窗/抽屉/Toast 组件内部用 <code>&lt;Teleport to="body"&gt;</code>，
             配合 <code>v-if</code> 或 <code>Transition</code>，对外暴露 <code>v-model</code> 控制显隐，调用方零层级烦恼。
           </p>
-          <pre><code>// 弹窗组件内部
+          <pre v-code><code>// 弹窗组件内部
 &lt;Teleport to="body"&gt;
   &lt;Transition name="fade"&gt;
     &lt;div v-if="open" class="overlay" @click.self="close"&gt;
@@ -385,7 +385,7 @@ const http = inject('http')</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">4.2 CSS 过渡 / CSS 动画 / JS 钩子</h3>
-          <pre><code>// 1) CSS 过渡（transition）
+          <pre v-code><code>// 1) CSS 过渡（transition）
 .fade-enter-active, .fade-leave-active { transition: opacity .5s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 
@@ -402,7 +402,7 @@ const http = inject('http')</code></pre>
             <code>&lt;TransitionGroup&gt;</code> 用于<strong>多个列表项</strong>的进入/离开/移动动画，
             必须给子项 <code>key</code>，并提供 <code>.list-move</code> 类实现"位移过渡"。
           </p>
-          <pre v-pre><code>&lt;TransitionGroup name="list" tag="div"&gt;
+          <pre v-code v-pre><code>&lt;TransitionGroup name="list" tag="div"&gt;
   &lt;li v-for="item in items" :key="item.id"&gt;{{ item.text }}&lt;/li&gt;
 &lt;/TransitionGroup&gt;
 // .list-move { transition: transform .4s; }  // 移动动画</code></pre>
@@ -410,7 +410,7 @@ const http = inject('http')</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">4.4 appear 首次加载动画 &amp; 时长 / 延迟</h3>
-          <pre><code>// appear：元素首次渲染也播放进入动画
+          <pre v-code><code>// appear：元素首次渲染也播放进入动画
 &lt;Transition name="fade" appear&gt; ... &lt;/Transition&gt;
 
 // 时长 / 延迟：显式声明，避免 JS 钩子时机错乱
@@ -451,7 +451,7 @@ const http = inject('http')</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">5.2 高频必备 API</h3>
-          <pre><code>import {
+          <pre v-code><code>import {
   useStorage,      // 响应式 localStorage（自动序列化）
   useWindowSize,   // 视口宽高
   useClipboard,    // 剪贴板
@@ -485,7 +485,7 @@ const isDark = useDark()                  // 自动同步 prefers-color-scheme</
 
         <div class="card">
           <h3 style="margin-top:0;">6.1 Vitest 环境搭建 &amp; 用例编写规范</h3>
-          <pre><code>// vitest.config.ts
+          <pre v-code><code>// vitest.config.ts
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 export default defineConfig({
@@ -502,7 +502,7 @@ export default defineConfig({
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">6.2 组件渲染测试 / 事件测试 / 状态测试</h3>
-          <pre><code>import { mount } from '@vue/test-utils'
+          <pre v-code><code>import { mount } from '@vue/test-utils'
 import { describe, it, expect } from 'vitest'
 import Counter from './Counter.vue'
 
@@ -528,7 +528,7 @@ describe('Counter', () => {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">6.3 工具函数单元测试 &amp; 接口 mock 测试</h3>
-          <pre><code>// 工具函数：纯函数直接测
+          <pre v-code><code>// 工具函数：纯函数直接测
 import { sum } from '@/utils/math'
 it('sum(1,2) === 3', () =&gt; expect(sum(1, 2)).toBe(3))
 

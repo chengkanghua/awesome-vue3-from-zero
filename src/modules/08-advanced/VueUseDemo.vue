@@ -71,7 +71,7 @@ function onInput(e: Event) {
   <div class="card">
     <div class="demo-area">
       <h4>VueUse 是什么？</h4>
-      <pre style="font-size:13px;"><code>// 安装
+      <pre v-code style="font-size:13px;"><code>// 安装
 npm install @vueuse/core
 
 // 使用 —— 开箱即用的 Composables

@@ -84,7 +84,7 @@ function resetTimer() {
     <!-- ====== 代码示例 ====== -->
     <div class="code-card">
       <h4 style="color:var(--color-warning); margin:0 0 8px 0;">useTimer 源码核心逻辑</h4>
-      <pre><code>export function useTimer(callback, ms = 1000) {
+      <pre v-code><code>export function useTimer(callback, ms = 1000) {
   const isRunning = ref(false)
   let timer = null
 

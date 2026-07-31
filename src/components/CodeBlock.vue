@@ -1,37 +1,68 @@
 <script setup lang="ts">
 /**
  * CodeBlock — 代码高亮展示组件
- * 使用 highlight.js 进行语法着色，右上角一键复制。
+ * 使用 highlight.js 进行语法着色，左上角显示语言、右上角一键复制。
  * 复制的代码去掉首尾空行，可在编辑器中直接运行。
  */
 import { computed, ref } from 'vue'
 import hljs from 'highlight.js/lib/core'
 import javascript from 'highlight.js/lib/languages/javascript'
 import typescript from 'highlight.js/lib/languages/typescript'
+import xml from 'highlight.js/lib/languages/xml'
+import css from 'highlight.js/lib/languages/css'
+import bash from 'highlight.js/lib/languages/bash'
+import json from 'highlight.js/lib/languages/json'
+import nginx from 'highlight.js/lib/languages/nginx'
+import yaml from 'highlight.js/lib/languages/yaml'
 import 'highlight.js/styles/atom-one-dark.css'
 
 hljs.registerLanguage('javascript', javascript)
 hljs.registerLanguage('typescript', typescript)
+hljs.registerLanguage('html', xml)
+hljs.registerLanguage('xml', xml)
+hljs.registerLanguage('vue', xml) // .vue ≈ html 高亮
+hljs.registerLanguage('css', css)
+hljs.registerLanguage('bash', bash)
+hljs.registerLanguage('shell', bash)
+hljs.registerLanguage('json', json)
+hljs.registerLanguage('nginx', nginx)
+hljs.registerLanguage('yaml', yaml)
+hljs.registerLanguage('yml', yaml)
+
+// 语言显示名映射（左上角标签）
+const LANG_LABEL: Record<string, string> = {
+  javascript: 'JavaScript',
+  typescript: 'TypeScript',
+  html: 'HTML',
+  xml: 'XML',
+  vue: 'Vue',
+  css: 'CSS',
+  bash: 'Bash',
+  shell: 'Shell',
+  json: 'JSON',
+  nginx: 'Nginx',
+  yaml: 'YAML',
+  yml: 'YAML',
+}
 
 const props = withDefaults(defineProps<{
   code: string
-  lang?: string
+  language?: string
 }>(), {
-  lang: 'javascript',
+  language: 'javascript',
 })
 
 const highlighted = computed(() => {
   const trimmed = props.code.trim()
   try {
-    const lang = hljs.getLanguage(props.lang) ? props.lang : 'javascript'
-    const result = hljs.highlight(trimmed, { language: lang })
-    return result.value
+    const lang = hljs.getLanguage(props.language) ? props.language : 'javascript'
+    return hljs.highlight(trimmed, { language: lang }).value
   } catch {
-    // Fallback: 语言不支持时用 auto-detect
-    const result = hljs.highlightAuto(trimmed)
-    return result.value
+    return hljs.highlightAuto(trimmed).value
   }
 })
+
+const langLabel = computed(() => LANG_LABEL[props.language] ?? props.language.toUpperCase())
 
 const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -44,7 +75,6 @@ async function copy() {
     if (timer) clearTimeout(timer)
     timer = setTimeout(() => { copied.value = false }, 2000)
   } catch {
-    // Fallback for older browsers
     const textarea = document.createElement('textarea')
     textarea.value = text
     textarea.style.position = 'fixed'
@@ -63,12 +93,12 @@ async function copy() {
 <template>
   <div class="code-block-wrapper">
     <div class="code-block-header">
-      <span class="code-lang">JavaScript</span>
-      <button class="copy-btn" @click="copy">
+      <span class="code-lang">{{ langLabel }}</span>
+      <button class="copy-btn" @click="copy" :title="copied ? '已复制到剪贴板' : '复制代码'">
         {{ copied ? '✓ 已复制' : '📋 复制' }}
       </button>
     </div>
-    <pre class="code-block-body"><code class="language-javascript" v-html="highlighted"></code></pre>
+    <pre class="code-block-body"><code :class="'language-' + language" v-html="highlighted"></code></pre>
   </div>
 </template>
 

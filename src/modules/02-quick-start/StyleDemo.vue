@@ -225,7 +225,7 @@ function rowClass(row: typeof rows.value[0]) {
         <strong>当前主题：{{ theme }}</strong>
         <p style="margin:4px 0; font-size:13px;">文字颜色、背景色、边框通过 computed 统一管理</p>
       </div>
-      <pre style="margin-top:12px; font-size:12px;"><code>// 模板中只需一行 :style
+      <pre v-code><code>// 模板中只需一行 :style
 const themeStyles = computed(() => ({
   backgroundColor: theme.value === 'dark' ? '#1f2937' : '#f9fafb',
   color: theme.value === 'dark' ? '#f9fafb' : '#111827',

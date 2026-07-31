@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
             用动态 <code>import()</code> 定义路由组件，构建时会自动拆分成独立 chunk，
             只在进入该路由时才加载，首屏体积通常可减少 <strong>60%+</strong>。
           </p>
-          <pre v-pre><code>// router/index.ts
+          <pre v-code><code>// router/index.ts
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
@@ -150,7 +150,7 @@ const router = createRouter({
             对于"重组件"或"按需弹窗"，可用 <code>defineAsyncComponent</code> 懒加载，
             配合 <code>&lt;Suspense&gt;</code> 还能显示加载占位。
           </p>
-          <pre v-pre><code>import { defineAsyncComponent } from 'vue'
+          <pre v-code><code>import { defineAsyncComponent } from 'vue'
 
 // 异步加载图表组件（含 loading / error 兜底）
 const HeavyChart = defineAsyncComponent({
@@ -169,7 +169,7 @@ const HeavyChart = defineAsyncComponent({
             要点：①用 <code>import { fn } from 'lib'</code> 取代整体引入；②输出 <code>ESM</code> 格式；
             ③避免副作用代码（在 <code>package.json</code> 标注 <code>"sideEffects": false</code>）。
           </p>
-          <pre v-pre><code>// ✅ 良好：只引入用到的函数，未用到的被摇掉
+          <pre v-code><code>// ✅ 良好：只引入用到的函数，未用到的被摇掉
 import { debounce } from 'lodash-es'
 
 // ❌ 不佳：引入整个库，体积大
@@ -191,7 +191,7 @@ import _ from 'lodash'</code></pre>
             把不常变动的第三方库（Vue / Router / Pinia / UI 库）单独打包，
             利用浏览器长缓存；避免单包过大触发体积告警。
           </p>
-          <pre v-pre><code>// vite.config.ts
+          <pre v-code><code>// vite.config.ts
 export default defineConfig({
   build: {
     chunkSizeWarningLimit: 500,   // 超过 500KB 告警
@@ -214,7 +214,7 @@ export default defineConfig({
             构建产物用 <code>vite-plugin-compression</code> 预生成 <code>.gz</code> / <code>.br</code> 文件，
             配合服务器开启 Gzip，传输体积可减少 <strong>70%</strong>；生产构建可移除 <code>console</code> / <code>debugger</code>。
           </p>
-          <pre v-pre><code>// vite.config.ts
+          <pre v-code><code>// vite.config.ts
 import viteCompression from 'vite-plugin-compression'
 
 export default defineConfig({
@@ -285,7 +285,7 @@ export default defineConfig({
           <p style="color:var(--color-text-dim); line-height:1.8;">
             项目根目录下创建不同后缀的文件，Vite 按 <code>MODE</code> 自动加载对应配置（后者覆盖前者）。
           </p>
-          <pre v-pre><code>项目根目录：
+          <pre v-code><code>项目根目录：
 
 .env                  # 所有环境都加载（公共配置）
 .env.development      # 仅 npm run dev 时加载
@@ -304,7 +304,7 @@ VITE_ENABLE_MOCK=false</code></pre>
             只有以 <code>VITE_</code> 开头的变量才会暴露到客户端代码（<code>import.meta.env</code>），
             其余变量仅在 Node 侧可用。务必补充 TS 类型声明，获得类型提示与校验。
           </p>
-          <pre v-pre><code>// env.d.ts（项目根目录）
+          <pre v-code><code>// env.d.ts（项目根目录）
 /// &lt;reference types="vite/client" /&gt;
 
 interface ImportMetaEnv {
@@ -326,7 +326,7 @@ const apiUrl = import.meta.env.VITE_API_BASE_URL</code></pre>
           <p style="color:var(--color-text-dim); line-height:1.8;">
             在请求封装层读取环境变量，<strong>开发 / 测试 / 生产</strong> 自动指向不同后端，无需手动改 URL。
           </p>
-          <pre v-pre><code>// src/utils/request.ts
+          <pre v-code><code>// src/utils/request.ts
 const baseURL = import.meta.env.VITE_API_BASE_URL
 
 export function request(url: string, options?: RequestInit) {
@@ -359,7 +359,7 @@ export function request(url: string, options?: RequestInit) {
           <p style="color:var(--color-text-dim); line-height:1.8;">
             <code>npm run build</code> 后生成 <code>dist/</code>，可直接用任意静态服务器托管，或交给部署平台。
           </p>
-          <pre v-pre><code># 本地预览构建产物（等价于生产环境）
+          <pre v-code><code># 本地预览构建产物（等价于生产环境）
 npm run build
 npm run preview          # vite 启动本地静态服务器预览 dist
 
@@ -379,7 +379,7 @@ dist/
           <p style="color:var(--color-text-dim); line-height:1.8;">
             连接 Git 仓库后<strong>自动 CI/CD</strong>：push 代码即触发构建与发布，免费且自带 HTTPS、CDN。
           </p>
-          <pre v-pre><code># EdgeOne Pages（腾讯云）
+          <pre v-code><code># EdgeOne Pages（腾讯云）
 #   控制台连接 GitHub → 构建命令：npm run build → 输出目录：dist → 部署
 npx @tencent/edgeone-pages-cli deploy
 
@@ -394,7 +394,7 @@ vercel --prod           # 或 vercel.com 直接导入仓库，自动识别 Vite<
             <code>createWebHistory</code> 路由需要服务器把所有路径回退到 <code>index.html</code>，
             否则刷新子路由 404。下面同时给出反向代理与静态资源缓存配置。
           </p>
-          <pre v-pre><code># /etc/nginx/conf.d/my-app.conf
+          <pre v-code><code># /etc/nginx/conf.d/my-app.conf
 server {
     listen 80;
     server_name example.com;
@@ -500,7 +500,7 @@ server {
             Chrome DevTools 内置 Lighthouse，一键生成<strong>性能 / 可访问性 / 最佳实践 / SEO</strong> 评分。
             重点关注：首屏（FCP/LCP 时间）、白屏（TTI）、渲染阻塞（未压缩大资源、未用 CDN）。
           </p>
-          <pre v-pre><code># 核心 Web Vitals 指标
+          <pre v-code><code># 核心 Web Vitals 指标
 LCP (Largest Contentful Paint)  &lt; 2.5s  ← 最大内容渲染
 FID (First Input Delay)         &lt; 100ms ← 首次交互延迟
 CLS (Cumulative Layout Shift)   &lt; 0.1   ← 累计布局偏移</code></pre>
@@ -521,7 +521,7 @@ CLS (Cumulative Layout Shift)   &lt; 0.1   ← 累计布局偏移</code></pre>
             用 <code>rollup-plugin-visualizer</code> 分析每个依赖占了多少体积；线上接入监控 SDK
             （如 Web Vitals 上报、Sentry 性能采样），形成<strong>长期性能基线</strong>，回归即时告警。
           </p>
-          <pre v-pre><code>// vite.config.ts
+          <pre v-code><code>// vite.config.ts
 import { visualizer } from 'rollup-plugin-visualizer'
 
 export default defineConfig({

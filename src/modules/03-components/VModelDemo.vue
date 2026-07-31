@@ -38,7 +38,7 @@ const checked = ref(false)
 
     <div class="demo-area">
       <h4>3. v-model 原理剖析</h4>
-      <pre><code>// 父组件使用
+      <pre v-code><code>// 父组件使用
 &lt;Child v-model="val" /&gt;
 
 // 等价于

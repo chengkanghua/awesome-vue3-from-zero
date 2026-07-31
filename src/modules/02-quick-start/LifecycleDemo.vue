@@ -192,7 +192,7 @@ const lifecycleBestPractices = [
       </div>
       <div class="callout" style="margin-top:12px;">
         <strong>🔑 核心代码</strong>
-        <pre style="font-size:13px; margin-top:4px;"><code>// 在 &lt;script setup&gt; 中直接写 onBeforeUnmount
+        <pre v-code style="font-size:13px; margin-top:4px;"><code>// 在 &lt;script setup&gt; 中直接写 onBeforeUnmount
 onBeforeUnmount(() => {
   if (timerId) {
     clearInterval(timerId)  // ← 自动清理，防止内存泄漏
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
           <li>如果用 setup 内顶层 await → 整个组件等待请求完成才渲染 → 白屏时间更长</li>
         </ul>
       </div>
-      <pre style="margin-top:12px; font-size:13px;"><code>// ✅ 推荐：onMounted 中发请求
+      <pre v-code style="margin-top:12px; font-size:13px;"><code>// ✅ 推荐：onMounted 中发请求
 onMounted(async () => {
   // 组件已渲染 → 用户看到 loading 状态
   const data = await fetch('/api/users').then(r => r.json())

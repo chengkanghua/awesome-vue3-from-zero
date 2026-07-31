@@ -67,7 +67,7 @@ function showToastMsg() {
 
     <div class="demo-area">
       <h4>Teleport 语法</h4>
-      <pre style="font-size:13px;"><code>&lt;!-- 传送到 body --&gt;
+      <pre v-code style="font-size:13px;"><code>&lt;!-- 传送到 body --&gt;
 &lt;Teleport to="body"&gt;
   &lt;Modal /&gt;
 &lt;/Teleport&gt;

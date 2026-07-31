@@ -215,7 +215,7 @@ router.beforeEach((to, from, next) => {
           </div>
           <div class="demo-area">
             <h4>路由配置示例</h4>
-            <pre><code>import { createRouter, createWebHistory } from 'vue-router'
+            <pre v-code><code>import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
   { path: '/', name: 'home', component: () => import('@/views/Home.vue') },
@@ -236,7 +236,7 @@ const router = createRouter({
         <div class="card">
           <div class="demo-area">
             <h4>路径参数获取方式</h4>
-            <pre><code>// 路由定义
+            <pre v-code><code>// 路由定义
 { path: '/user/:id', name: 'user', component: User }
 
 // 在组件中获取参数
@@ -253,7 +253,7 @@ console.log(route.query.page)  // ?page=1 查询参数</code></pre>
         <div class="section-title"><h2>3. 嵌套路由</h2></div>
         <div class="card">
           <div class="demo-area">
-            <pre><code>{
+            <pre v-code><code>{
   path: '/dashboard', component: DashboardLayout,
   children: [
     { path: '', component: DashboardHome },         // /dashboard
@@ -283,7 +283,7 @@ console.log(route.query.page)  // ?page=1 查询参数</code></pre>
       <section id="router-lazy" style="margin-top: 40px;">
         <div class="section-title"><h2>6. 路由懒加载</h2></div>
         <div class="card">
-          <pre><code>// 动态 import —— 代码分割，首屏提速 60%+
+            <pre v-code><code>// 动态 import —— 代码分割，首屏提速 60%+
 () => import('@/views/User.vue')
 
 // 命名 chunk

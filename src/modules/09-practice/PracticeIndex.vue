@@ -279,7 +279,7 @@ onBeforeUnmount(() => {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">💾 localStorage 持久化要点</h3>
-          <pre v-pre><code>// 保存：列表变化即写入
+          <pre v-code><code>// 保存：列表变化即写入
 watch(todos, (val) => {
   localStorage.setItem('todos', JSON.stringify(val))
 }, { deep: true })
@@ -381,7 +381,7 @@ if (saved) todos.value = JSON.parse(saved)</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">🔐 路由守卫 + 动态路由（核心）</h3>
-          <pre v-pre><code>// router/guards.ts —— 登录与权限拦截
+          <pre v-code><code>// router/guards.ts —— 登录与权限拦截
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   if (to.meta.requiresAuth && !userStore.token) {
@@ -469,7 +469,7 @@ userStore.menus.forEach(m => {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">📱 移动端 rem 适配 & 购物车持久化</h3>
-          <pre v-pre><code>// rem 适配：以 375 设计稿为基准，1rem = 屏宽/10
+          <pre v-code><code>// rem 适配：以 375 设计稿为基准，1rem = 屏宽/10
 (function () {
   const setRem = () => {
     document.documentElement.style.fontSize = (document.documentElement.clientWidth / 10) + 'px'
@@ -508,7 +508,7 @@ export const useCartStore = defineStore('cart', () => {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">🧩 前端：axios 封装（拦截 + 统一错误）</h3>
-          <pre v-pre><code>// src/utils/request.ts
+          <pre v-code><code>// src/utils/request.ts
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
@@ -537,7 +537,7 @@ export default request</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">🛡️ 后端：Express + JWT 鉴权 + JSON 数据库</h3>
-          <pre v-pre><code>// server/index.ts
+          <pre v-code><code>// server/index.ts
 import express from 'express'
 import jwt from 'jsonwebtoken'
 import cors from 'cors'
@@ -572,7 +572,7 @@ app.listen(3000, () => console.log('API on http://localhost:3000'))</code></pre>
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">🗄️ JSON 模拟数据库 & 跨域</h3>
-          <pre v-pre><code>// server/db.ts —— 用文件模拟数据库
+          <pre v-code><code>// server/db.ts —— 用文件模拟数据库
 import fs from 'fs'
 const FILE = './data.json'
 export const readDB = () => JSON.parse(fs.readFileSync(FILE, 'utf-8'))

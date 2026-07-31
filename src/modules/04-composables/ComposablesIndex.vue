@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
             选项式 API 按<strong>选项类型</strong>（data / methods / computed / watch）组织代码。
             当一个组件有多个功能时，<strong>同一个功能的代码被拆散到不同选项中</strong>，阅读时需要"跳来跳去"。
           </p>
-          <pre><code>// ❌ 选项式 API：count 相关的逻辑散落在 data、methods、computed 三处
+          <pre v-code><code>// ❌ 选项式 API：count 相关的逻辑散落在 data、methods、computed 三处
 export default {
   data() {
     return { count: 0, name: '' }   // ← count 定义在这里
@@ -193,7 +193,7 @@ export default {
               </tr>
             </tbody>
           </table>
-          <pre><code>// 推荐目录结构
+          <pre v-code><code>// 推荐目录结构
 src/
 ├── composables/
 │   ├── useCounter.ts        // 通用
@@ -211,7 +211,7 @@ src/
             composable 内部用 <code>ref</code> / <code>reactive</code> 创建响应式数据，通过 <code>return</code> 暴露给组件。
             关键问题：<strong>直接解构会丢失响应性</strong>，必须用 <code>toRefs</code> 解决。
           </p>
-          <pre><code>// ❌ 错误：reactive 直接解构，foo/bar 变成普通值，不再响应式
+          <pre v-code><code>// ❌ 错误：reactive 直接解构，foo/bar 变成普通值，不再响应式
 const state = reactive({ foo: 1, bar: 2 })
 const { foo, bar } = state      // foo/bar 失去响应性！
 
@@ -237,7 +237,7 @@ export function useUser() {
           <p style="color:var(--color-text-dim); line-height:1.8;">
             企业级 composable 必须<strong>类型安全、零 any</strong>。用泛型约束参数、设置默认值、支持 ref 和普通值两种传参。
           </p>
-          <pre><code>import { ref, type MaybeRefOrGetter, toValue } from 'vue'
+          <pre v-code><code>import { ref, type MaybeRefOrGetter, toValue } from 'vue'
 
 export function useFetch&lt;T&gt;(
   // ① 泛型 T：返回数据类型由调用方指定
@@ -295,7 +295,7 @@ const { data } = useFetch&lt;Todo&gt;('/api/todo', { immediate: true })</code></
             它们<strong>会和调用它的组件绑定到同一个组件实例</strong>——因为 composable 必须在组件 <code>setup()</code>
             （或 <code>&lt;script setup&gt;</code>）中<strong>同步调用</strong>。
           </p>
-          <pre><code>// composables/useMouse.ts
+          <pre v-code><code>// composables/useMouse.ts
 import { ref, onMounted, onUnmounted } from 'vue'
 
 export function useMouse() {
@@ -358,7 +358,7 @@ const { x, y } = useMouse()</code></pre>
         <!-- 1.8 标准 Composable 模板 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">1.8 标准 Composable 模板</h3>
-          <pre><code>// composables/useCounter.ts
+          <pre v-code><code>// composables/useCounter.ts
 import { ref, computed } from 'vue'
 
 export function useCounter(initialValue = 0) {
@@ -389,7 +389,7 @@ export function useCounter(initialValue = 0) {
             声明一个与模板 <code>ref="xxx"</code> 同名的 ref 变量，Vue 会自动把对应 DOM 元素赋给它。
             <strong>TS 类型注解</strong>必须写具体 DOM 类型（如 <code>HTMLInputElement</code>），否则无法获得正确的属性提示。
           </p>
-          <pre><code>import { ref, onMounted } from 'vue'
+          <pre v-code><code>import { ref, onMounted } from 'vue'
 
 // 类型注解指明这是 input 元素 → 才能获得 .value/.focus() 等提示
 const inputRef = ref&lt;HTMLInputElement | null&gt;(null)
@@ -409,7 +409,7 @@ onMounted(() =&gt; {
             给<strong>子组件</strong>加 <code>ref</code> 可获取其实例。但 <code>&lt;script setup&gt;</code> 的组件
             默认是<strong>封闭的</strong>——必须用 <code>defineExpose</code> 显式暴露属性/方法才能从外部访问。
           </p>
-          <pre><code>// 父组件
+          <pre v-code><code>// 父组件
 const childRef = ref&lt;InstanceType&lt;typeof ChildComp&gt; | null&gt;(null)
 childRef.value?.doSomething()   // 调用子组件暴露的方法
 
@@ -429,7 +429,7 @@ defineExpose({ count, doSomething })</code></pre>
             模板 ref 的值是在<strong>组件渲染（挂载）完成后</strong>才被赋值的。
             <strong>setup 阶段 ref.value 是 null</strong>，只有 <code>onMounted</code> 钩子里（或之后）才能安全访问。
           </p>
-          <pre><code>const el = ref&lt;HTMLElement | null&gt;(null)
+          <pre v-code><code>const el = ref&lt;HTMLElement | null&gt;(null)
 
 // ❌ 错误：setup 同步阶段，DOM 还没渲染，el.value 是 null
 console.log(el.value)  // null
@@ -447,7 +447,7 @@ onMounted(() =&gt; {
             在 <code>v-for</code> 中给每个元素绑定同一个 ref 变量，Vue 会把它收集成一个<strong>数组</strong>。
             注意：数组顺序不保证和源数据顺序一致，操作前要先确保已挂载。
           </p>
-          <pre><code>const listRef = ref&lt;(HTMLElement | null)[]&gt;([])
+          <pre v-code><code>const listRef = ref&lt;(HTMLElement | null)[]&gt;([])
 
 // 模板：每个 li 的 ref 都指向同一个变量 listRef
 // &lt;li v-for="(item, i) in items" :key="item.id" :ref="el =&gt; { if (el) listRef[i] = el }"&gt;
@@ -553,7 +553,7 @@ onMounted(() =&gt; {
         <!-- 3.1 isRef -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">3.1 isRef —— 判断是否为 ref 对象</h3>
-          <pre><code>import { ref, isRef } from 'vue'
+          <pre v-code><code>import { ref, isRef } from 'vue'
 
 const a = ref(1)
 const b = 2
@@ -574,7 +574,7 @@ function useX(val: Ref&lt;number&gt; | number) {
             <code>unref(val)</code> 等价于 <code>isRef(val) ? val.value : val</code>。
             当你不确定一个值是不是 ref 时，用 <code>unref</code> 统一取"里面的值"，代码更简洁。
           </p>
-          <pre><code>import { ref, unref } from 'vue'
+          <pre v-code><code>import { ref, unref } from 'vue'
 
 const r = ref(10)
 const n = 20
@@ -592,7 +592,7 @@ unref(n)   // 20  ← 本来就不是 ref，直接返回
             <code>toRef(obj, 'key')</code> 基于 reactive 对象的<strong>某个属性</strong>创建一个 ref，
             并且<strong>与源对象保持关联</strong>——改 ref 会同步源对象，改源对象也会同步 ref。
           </p>
-          <pre><code>import { reactive, toRef } from 'vue'
+          <pre v-code><code>import { reactive, toRef } from 'vue'
 
 const state = reactive({ name: 'Vue', age: 3 })
 
@@ -610,7 +610,7 @@ state.name = 'Vue4'      // nameRef.value 同步变成 'Vue4'</code></pre>
             <code>toRefs(obj)</code> 把 reactive 对象的<strong>每个属性</strong>都转成 ref，返回一个普通对象。
             这样<strong>解构后依然是响应式的</strong>，避免第 1.4 节讲的"直接解构丢失响应式"问题。
           </p>
-          <pre><code>import { reactive, toRefs } from 'vue'
+          <pre v-code><code>import { reactive, toRefs } from 'vue'
 
 const state = reactive({ x: 0, y: 0 })
 
@@ -626,7 +626,7 @@ y.value   // 响应式</code></pre>
         <!-- 3.5 其他工具 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">3.5 其他常用工具：isReactive / isReadonly / isProxy</h3>
-          <pre><code>import { reactive, readonly, isReactive, isReadonly, isProxy } from 'vue'
+          <pre v-code><code>import { reactive, readonly, isReactive, isReadonly, isProxy } from 'vue'
 
 const r = reactive({ a: 1 })
 const ro = readonly(r)
@@ -645,7 +645,7 @@ isProxy({})      // false ← 普通对象不是</code></pre>
             当 composable 内部用 <code>reactive</code> 管理多个状态时，返回前用 <code>toRefs</code> 解构，
             保证组件那边即使解构也保持响应式——这是<strong>企业级标准写法</strong>。
           </p>
-          <pre><code>export function useUser() {
+          <pre v-code><code>export function useUser() {
   const state = reactive({
     name: '',
     age: 0,
@@ -679,7 +679,7 @@ isProxy({})      // false ← 普通对象不是</code></pre>
             监听 <code>mousemove</code> 实时获取坐标。<strong>关键点</strong>：在 <code>onMounted</code> 注册、<code>onUnmounted</code> 移除——
             否则组件销毁后事件还在，造成<strong>内存泄漏</strong>。
           </p>
-          <pre><code>import { ref, onMounted, onUnmounted } from 'vue'
+          <pre v-code><code>import { ref, onMounted, onUnmounted } from 'vue'
 
 export function useMouse() {
   const x = ref(0)
@@ -704,7 +704,7 @@ export function useMouse() {
             统一的异步请求封装：<strong>三态</strong>（data/loading/error）、<strong>类型安全</strong>（泛型 T）、
             <strong>自动错误捕获</strong>、<strong>取消请求</strong>（AbortController，防止竞态）。
           </p>
-          <pre><code>export function useFetch&lt;T&gt;(url: MaybeRefOrGetter&lt;string&gt;) {
+          <pre v-code><code>export function useFetch&lt;T&gt;(url: MaybeRefOrGetter&lt;string&gt;) {
   const data = ref&lt;T | null&gt;(null)
   const loading = ref(false)
   const error = ref&lt;string | null&gt;(null)
@@ -743,7 +743,7 @@ export function useMouse() {
             泛型 <code>T</code> 保证读写类型一致；<code>watch</code> 深度监听<strong>自动序列化</strong>写入；
             第三个参数 <code>ttl</code> 支持<strong>过期时间</strong>，过期自动失效。
           </p>
-          <pre><code>interface StoragePayload&lt;T&gt; { value: T; expireAt?: number }
+          <pre v-code><code>interface StoragePayload&lt;T&gt; { value: T; expireAt?: number }
 
 export function useLocalStorage&lt;T&gt;(key: string, defaultValue: T, ttl?: number): Ref&lt;T&gt; {
   function read(): T {
@@ -778,7 +778,7 @@ const token = useLocalStorage&lt;string&gt;('token', '', 1000 * 60 * 5)</code></
             <strong>节流</strong>：固定间隔最多执行一次（滚动事件、按钮防连点）。
             两者都用 <code>onUnmounted</code> 清理定时器，泛型约束函数签名、零 any。
           </p>
-          <pre><code>// 防抖：停止触发 delay ms 后才执行
+          <pre v-code><code>// 防抖：停止触发 delay ms 后才执行
 export function useDebounce&lt;T extends (...a: any[]) =&gt; any&gt;(fn: T, delay = 300) {
   let timer: ReturnType&lt;typeof setTimeout&gt; | null = null
   function run(...args: Parameters&lt;T&gt;) {

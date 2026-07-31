@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
             当深层组件需要数据时，用 Props 要<strong>每层都声明并转发</strong>（props drilling），
             组件间强耦合，改动一处牵一发而动全身。
           </p>
-          <pre v-pre><code>// ❌ 没有状态管理：数据通过 Props 逐层传递
+          <pre v-code v-pre><code>// ❌ 没有状态管理：数据通过 Props 逐层传递
 App → Layout → Header → UserMenu (需要用户信息)
                 └─ Sidebar → UserInfo (也需要用户信息)
 每层都要声明 Props 和转发，非常繁琐！
@@ -221,7 +221,7 @@ console.log(userStore.name) // 直接获取，无需透传</code></pre>
 
         <div class="card">
           <h3 style="margin-top:0;">2.1 两种写法完整对比</h3>
-          <pre><code>// 方式一：Option Store（类似 Options API）
+          <pre v-code><code>// 方式一：Option Store（类似 Options API）
 export const useStore = defineStore('main', {
   state: () => ({ count: 0 }),                    // 类似 data
   getters: {
@@ -256,7 +256,7 @@ export const useStore = defineStore('main', () => {
             Pinia 内部用这个 ID 做缓存——<strong>无论调用多少次 <code>useCounterStore()</code>，都返回同一个实例</strong>（单例），
             所以所有组件访问的是同一份共享状态。
           </p>
-          <pre><code>// 组件 A、组件 B 调用同一个 store，拿到的是同一份数据
+          <pre v-code><code>// 组件 A、组件 B 调用同一个 store，拿到的是同一份数据
 const a = useCounterStore()
 const b = useCounterStore()
 console.log(a === b)  // true，全局唯一单例</code></pre>
@@ -276,7 +276,7 @@ console.log(a === b)  // true，全局唯一单例</code></pre>
             State 是 store 的<strong>响应式数据</strong>，用 <code>ref</code>（Setup 写法）声明，可加 TS 类型。
             它是全局共享的"数据源"。
           </p>
-          <pre><code>export const useUserStore = defineStore('user', () => {
+          <pre v-code><code>export const useUserStore = defineStore('user', () => {
   // ref 即 state，TS 类型自动约束
   const username = ref&lt;string&gt;('')
   const role = ref&lt;'guest' | 'user' | 'admin'&gt;('guest')
@@ -290,7 +290,7 @@ console.log(a === b)  // true，全局唯一单例</code></pre>
             Getters 用 <code>computed</code> 派生，<strong>有缓存</strong>（依赖不变不重算），
             且<strong>自动收集依赖</strong>（用到的 state 变化才更新）。
           </p>
-          <pre><code>const totalPrice = computed(() =&gt;
+          <pre v-code><code>const totalPrice = computed(() =&gt;
   items.value.reduce((sum, it) =&gt; sum + it.price * it.quantity, 0)
 )</code></pre>
         </div>
@@ -301,7 +301,7 @@ console.log(a === b)  // true，全局唯一单例</code></pre>
             Actions 是<strong>修改 state 的唯一推荐入口</strong>，可以同步也可以 <code>async</code>。
             适合放业务逻辑、接口请求封装，让组件保持"瘦"。
           </p>
-          <pre><code>async function fetchUser(id: number) {
+          <pre v-code><code>async function fetchUser(id: number) {
   loading.value = true
   const res = await api.getUser(id)
   user.value = res.data   // action 内部直接改 state
@@ -316,7 +316,7 @@ console.log(a === b)  // true，全局唯一单例</code></pre>
             <code>storeToRefs</code> 会为<strong>每个 state/getter 创建独立的 ref</strong>（保持响应性），
             而 actions 不需要（函数本身就是引用，直接解构即可）。
           </p>
-          <pre><code>// ❌ 直接解构：count 变成普通值，不再响应
+          <pre v-code><code>// ❌ 直接解构：count 变成普通值，不再响应
 const { count } = counterStore
 
 // ✅ storeToRefs：保持每个字段的响应式
@@ -333,7 +333,7 @@ const { increment, reset } = counterStore</code></pre>
             Pinia 支持<strong>直接修改 state</strong>（无需像 Vuex 那样 commit）。
             需要<strong>批量修改多个字段</strong>时，用 <code>$patch</code> 更高效（合并为一次更新）。
           </p>
-          <pre><code>// 直接改
+          <pre v-code><code>// 直接改
 counterStore.count++
 
 // 批量改（对象形式）
@@ -351,7 +351,7 @@ counterStore.$patch((state) =&gt; {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">3.6 $reset 重置 &amp; $subscribe 订阅监听</h3>
-          <pre><code>// $reset：把 state 恢复到初始值（退出登录、清空表单常用）
+          <pre v-code><code>// $reset：把 state 恢复到初始值（退出登录、清空表单常用）
 userStore.$reset()
 
 // $subscribe：监听 state 变化（持久化、埋点、调试）
@@ -400,7 +400,7 @@ cartStore.$subscribe((mutation, state) =&gt; {
           <p style="color:var(--color-text-dim); line-height:1.8;">
             大型项目按<strong>业务领域</strong>拆分多个独立 store，互不干扰、职责清晰。
           </p>
-          <pre v-pre><code>src/stores/
+          <pre v-code v-pre><code>src/stores/
 ├── user.ts          # 用户、登录、权限
 ├── cart.ts          # 购物车
 ├── app.ts           # 全局：loading / 主题 / 侧边栏
@@ -413,7 +413,7 @@ cartStore.$subscribe((mutation, state) =&gt; {
             store 函数内部可以<strong>直接调用另一个 store</strong>——在需要时 import 并 <code>useXxx()</code> 即可，
             实现模块协作（如结算时校验登录态）。
           </p>
-          <pre><code>// cart.ts 内部调用 user store
+          <pre v-code><code>// cart.ts 内部调用 user store
 import { useUserStore } from './user'
 export const useCartStore = defineStore('cart', () => {
   const items = ref([])
@@ -433,7 +433,7 @@ export const useCartStore = defineStore('cart', () => {
             把所有 store 在 <code>stores/index.ts</code> 集中导出，组件统一从 <code>./stores</code> 导入，
             路径更短、引用更集中（本页正是这样导入的）。
           </p>
-          <pre><code>// stores/index.ts
+          <pre v-code><code>// stores/index.ts
 export { useCounterStore } from './counterStore'
 export { useUserStore } from './userStore'
 export { useCartStore } from './cartStore'
@@ -453,7 +453,7 @@ import { useCartStore, useUserStore } from './stores'</code></pre>
             安装 <code>pinia-plugin-persistedstate</code> 后在 <code>main.ts</code> 全局注册一次；
             然后<strong>哪个 store 需要持久化，就给哪个 store 加 <code>persist</code> 选项</strong>（精准控制）。
           </p>
-          <pre><code>// main.ts（全局注册一次）
+          <pre v-code><code>// main.ts（全局注册一次）
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
@@ -466,7 +466,7 @@ export const useUserStore = defineStore('user', () =&gt; { /* ... */ }, {
 
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">5.2 自定义存储 key / 存储方式 / 过滤字段</h3>
-          <pre><code>persist: {
+          <pre v-code><code>persist: {
   key: 'user-store',          // localStorage 的 key（默认是 store id）
   storage: localStorage,      // 存储方式（也可 sessionStorage / 自定义）
   paths: ['username', 'token'] // 只持久化部分字段，过滤掉敏感/临时字段
@@ -514,7 +514,7 @@ export const useUserStore = defineStore('user', () =&gt; { /* ... */ }, {
             token 存 store + 持久化；任意组件 <code>useUserStore()</code> 即可取用户信息；
             退出时调用 <code>logout()</code>（或 <code>$reset()</code>）清空状态。
           </p>
-          <pre><code>// 任意组件取用户信息
+          <pre v-code><code>// 任意组件取用户信息
 const user = useUserStore()
 if (user.isLoggedIn) show(user.username)
 // 退出：清空 token 与信息
@@ -587,7 +587,7 @@ user.logout()</code></pre>
           <p style="color:var(--color-text-dim); line-height:1.8;">
             把"全局 UI 状态"放进一个 <code>appStore</code>，任意组件读写，避免事件层层传递。
           </p>
-          <pre><code>// stores/app.ts
+          <pre v-code><code>// stores/app.ts
 export const useAppStore = defineStore('app', () => {
   const loading = ref(false)          // 全局 loading
   const theme = ref&lt;'dark' | 'light'&gt;('dark')  // 主题色

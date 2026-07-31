@@ -159,7 +159,7 @@ const trimText = ref('')
         问题：Vue 未初始化时，页面短暂显示原始 <code v-pre>{{ }}</code> 代码<br/>
         方案：加 <code>v-cloak</code> + CSS <code>[v-cloak] { display: none }</code>
       </p>
-      <pre v-pre><code>// CSS（放在全局或 App.vue）：
+      <pre v-code v-pre><code>// CSS（放在全局或 App.vue）：
 [v-cloak] { display: none; }
 
 // HTML：
@@ -238,7 +238,7 @@ const trimText = ref('')
     <!-- ═══════════════ 2.4 数据驱动视图 vs 命令式编程 ═══════════════ -->
     <div class="demo-area">
       <h4>2.4 理解：数据驱动视图（声明式）vs 命令式（原生 JS）</h4>
-      <pre v-pre><code>// ❌ 命令式（原生 JS）—— 手动操作 DOM
+      <pre v-code v-pre><code>// ❌ 命令式（原生 JS）—— 手动操作 DOM
 const count = 0
 document.getElementById('btn').addEventListener('click', () => {
   count++                                   // 改数据
@@ -370,7 +370,7 @@ const count = ref(0)
         <br/>→ 但官方 <strong>不推荐同一元素同时使用 v-if 和 v-for</strong>
         <br/>→ 最佳实践：用 computed 先过滤数据，再 v-for 渲染
       </div>
-      <pre v-pre><code>// ❌ 不推荐（同一元素）
+      <pre v-code v-pre><code>// ❌ 不推荐（同一元素）
 &lt;li v-for="item in items" :key="item.id" v-if="item.active"&gt;
   \{{ item.name }}
 &lt;/li&gt;

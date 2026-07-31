@@ -97,7 +97,7 @@ function highlightSfcPart(part: 'template' | 'script' | 'style') {
 
       <div style="margin-top: 24px;">
         <h4>🛠️ 三种创建方式</h4>
-        <pre><code># 方式一：npm（Node 自带包管理器）
+        <pre v-code><code># 方式一：npm（Node 自带包管理器）
 npm create vite@latest my-vue-app -- --template vue-ts
 
 # 方式二：pnpm（速度更快，磁盘占用更小）🌟 推荐
@@ -134,7 +134,7 @@ npm run dev     # 启动开发服务器 → 浏览器打开 http://localhost:517
     <div v-if="activeTab === 'dir-structure'" class="tab-content">
       <h4>📁 项目目录结构逐层精讲</h4>
       <div class="dir-tree">
-        <pre><code>my-vue-app/
+        <pre v-code><code>my-vue-app/
 ├── index.html          ← 【Vite 入口】&lt;script type="module" src="/src/main.ts"&gt;
 │                           Vite 从这里开始加载，不走传统 webpack html-webpack-plugin
 │
@@ -161,7 +161,7 @@ npm run dev     # 启动开发服务器 → 浏览器打开 http://localhost:517
       </div>
 
       <h4 style="margin-top: 24px;">🔑 main.ts —— createApp 链式挂载原理</h4>
-      <pre><code>// ===== main.ts —— Vue3 应用入口 =====
+      <pre v-code><code>// ===== main.ts —— Vue3 应用入口 =====
 // ① 从 vue 包中导入 createApp 工厂函数
 import { createApp } from 'vue'
 
@@ -183,7 +183,7 @@ app.mount('#app')            // 挂载到 index.html 中的 &lt;div id="app"&gt;
 // 替换为 App.vue 组件渲染出的完整 DOM 树</code></pre>
 
       <h4 style="margin-top: 24px;">⚡ Vite DevServer 配置要点</h4>
-      <pre><code>// ===== vite.config.ts =====
+      <pre v-code><code>// ===== vite.config.ts =====
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
@@ -270,7 +270,7 @@ export default defineConfig({
 
       <!-- 完整 SFC 示例代码 -->
       <h4 style="margin-top: 24px;">📄 完整 .vue 组件示例</h4>
-      <pre v-pre><code>&lt;script setup lang="ts"&gt;
+      <pre v-code v-pre><code>&lt;script setup lang="ts"&gt;
 // ===== &lt;script setup&gt;: TS/JS 逻辑 =====
 import { ref } from 'vue'
 
@@ -286,26 +286,26 @@ function increment(): void {
 &lt;template&gt;
   &lt;!-- ===== &lt;template&gt;: HTML 视图 ===== --&gt;
   &lt;div class="counter"&gt;
-    &lt;p&gt;当前计数：\{{ count }}&lt;/p&gt;    &lt;!-- \{{ }} 插值表达式 --&gt;
+    &lt;p&gt;当前计数：{{ count }}&lt;/p&gt;    &lt;!-- {{ }} 插值表达式 --&gt;
     &lt;button @click="increment"&gt;+1&lt;/button&gt;  &lt;!-- @click 事件绑定 --&gt;
   &lt;/div&gt;
 &lt;/template&gt;
 
 &lt;style scoped&gt;
 /* ===== &lt;style scoped&gt;: 组件隔离样式 ===== */
-.counter \{
+.counter {
   padding: 16px;
   border: 1px solid #ddd;
   border-radius: 8px;
-\}
-.counter button \{
+}
+.counter button {
   background: #10b981;
   color: white;
   border: none;
   padding: 8px 16px;
   border-radius: 4px;
   cursor: pointer;
-\}
+}
 &lt;/style&gt;</code></pre>
 
       <h4 style="margin-top: 24px;">🔬 SFC 编译机制</h4>

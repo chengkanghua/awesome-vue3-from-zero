@@ -14,6 +14,7 @@ import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue'
 import router from './router'
+import { codeHighlight } from './directives/codeHighlight'
 import './assets/main.css'
 
 // 创建 Pinia 实例
@@ -23,7 +24,13 @@ const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 
 // 1. createApp() 创建应用实例
+const app = createApp(App)
+
+// 全局注册代码高亮指令 v-code（高亮 + 左上角复制按钮）
+// 用法：<pre v-code><code>...</code></pre>
+app.directive('code', codeHighlight)
+
 // 2. .use(pinia) 注册 Pinia 插件
 // 3. .use(router) 注册路由插件
 // 4. .mount('#app') 挂载到 DOM
-createApp(App).use(pinia).use(router).mount('#app')
+app.use(pinia).use(router).mount('#app')

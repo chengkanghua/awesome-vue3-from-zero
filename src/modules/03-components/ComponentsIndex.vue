@@ -134,7 +134,7 @@ onBeforeUnmount(() => {
             一个 <code>.vue</code> 文件就是一个 SFC（Single File Component），由三部分组成：
             <strong>模板</strong>（UI 结构）、<strong>逻辑</strong>（交互）、<strong>样式</strong>（外观）。
           </p>
-          <pre v-pre><code>&lt;template&gt;
+          <pre v-code v-pre><code>&lt;template&gt;
   &lt;!-- 模板：声明式描述 UI，最终渲染到页面上 --&gt;
   &lt;div class="greeting"&gt;{{ message }}&lt;/div&gt;
 &lt;/template&gt;
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
         <!-- 1.3 script setup vs 传统 setup -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">1.3 &lt;script setup&gt; 相比传统 setup 函数优势</h3>
-          <pre v-pre><code>// ❌ 传统 setup 函数：必须 return 才能暴露给模板，且 TS 类型推导弱
+          <pre v-code v-pre><code>// ❌ 传统 setup 函数：必须 return 才能暴露给模板，且 TS 类型推导弱
 export default {
   setup(props) {
     const count = ref(0)
@@ -247,7 +247,7 @@ export default {
               </tr>
             </tbody>
           </table>
-          <pre v-pre><code>// 递归组件：组件名与文件名一致，模板里直接调用自己
+          <pre v-code v-pre><code>// 递归组件：组件名与文件名一致，模板里直接调用自己
 // TreeNode.vue
 &lt;template&gt;
   &lt;div&gt;
@@ -265,7 +265,7 @@ export default {
             <li><strong>解耦</strong>：组件之间通过 Props/Emits 约定接口通信，内部实现互不影响</li>
             <li><strong>工程化分层</strong>：公共组件放 <code>components/</code>，页面放 <code>views/</code>，业务组件就近；配合类型与测试</li>
           </ul>
-          <pre v-pre><code>// 推荐目录结构
+          <pre v-code v-pre><code>// 推荐目录结构
 src/
 ├── components/        # 公共 UI 组件（无业务）
 │   ├── BaseButton.vue
@@ -286,7 +286,7 @@ src/
             实现<strong>组件级样式隔离</strong>。但当需要修改<strong>子组件根节点以内</strong>的样式时，
             父组件的 scoped 样式默认穿透不进去，需用 <code>:deep()</code>。
           </p>
-          <pre><code>/* 编译前（源码） */
+          <pre v-code><code>/* 编译前（源码） */
 &lt;style scoped&gt;
 .title { color: red; }
 /* 穿透：影响子组件内部的 .child-class */
@@ -326,7 +326,7 @@ src/
               </tr>
             </tbody>
           </table>
-          <pre><code>// &lt;style module&gt; 用法：类名映射成 $style 对象
+          <pre v-code><code>// &lt;style module&gt; 用法：类名映射成 $style 对象
 &lt;style module&gt;
 .title { color: var(--color-primary); }
 &lt;/style&gt;
@@ -349,7 +349,7 @@ function loadDark() { import('@/styles/dark.css') }</code></pre>
             编译器在编译阶段处理，<strong>不需要 import</strong>，也<strong>只能在 script setup 顶层</strong>使用
             （不能在函数/条件里调用）。它返回一个响应式对象，模板里可直接用 prop 名。
           </p>
-          <pre><code>// ✅ 正确：script setup 顶层直接调用，无需 import
+          <pre v-code><code>// ✅ 正确：script setup 顶层直接调用，无需 import
 const props = defineProps&lt;{ msg: string }&gt;()
 
 // ❌ 错误：不能在普通函数 / 条件分支里调用
@@ -361,7 +361,7 @@ function foo() {
         <!-- 2.2 TS 强类型约束 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">2.2 TS 强类型约束：基础 / 联合 / 可选 / 复杂对象</h3>
-          <pre><code>interface User {
+          <pre v-code><code>interface User {
   id: number
   name: string
   role: 'admin' | 'editor' | 'guest'   // 联合类型
@@ -386,7 +386,7 @@ const props = defineProps&lt;Props&gt;()</code></pre>
             <strong>基本类型</strong>默认值直接写；<strong>数组/对象等引用类型</strong>必须用<strong>工厂函数</strong>返回，
             否则所有实例会共享同一个引用（修改一个影响全部）。
           </p>
-          <pre><code>const props = withDefaults(defineProps&lt;Props&gt;(), {
+          <pre v-code><code>const props = withDefaults(defineProps&lt;Props&gt;(), {
   size: 'middle',                 // 基本类型：直接给值
   disabled: false,
   tags: () =&gt; [],                  // 引用类型：必须用工厂函数！
@@ -401,7 +401,7 @@ const props = defineProps&lt;Props&gt;()</code></pre>
             TS 写法负责类型；若要<strong>运行时校验</strong>（如取值范围），用对象写法 + <code>validator</code>。
             不通过时开发环境控制台警告（生产环境不会）。
           </p>
-          <pre><code>const props = defineProps({
+          <pre v-code><code>const props = defineProps({
   age: {
     type: Number,
     required: true,                    // 必填校验
@@ -422,7 +422,7 @@ const props = defineProps&lt;Props&gt;()</code></pre>
             数据<strong>只能从父流向子</strong>。父组件更新 prop，子组件自动同步更新；
             <strong>子组件不能直接改 props</strong>——直接赋值会触发警告（Prop 是只读的）。
           </p>
-          <pre><code>const props = defineProps&lt;{ count: number }&gt;()
+          <pre v-code><code>const props = defineProps&lt;{ count: number }&gt;()
 
 // ❌ 报错：props 是只读的，不能直接改
 props.count = 10
@@ -437,7 +437,7 @@ props.count = 10
             如果子组件需要"基于 prop 做可变编辑"（如表单弹窗的初始值），正确做法是
             <strong>用 ref 创建本地副本</strong>，初始化时从 prop 拷贝，修改只动副本，必要时 emit 回父。
           </p>
-          <pre><code>const props = defineProps&lt;{ initialValue: string }&gt;()
+          <pre v-code><code>const props = defineProps&lt;{ initialValue: string }&gt;()
 
 // 用 ref 创建副本，初始值来自 prop
 const localValue = ref(props.initialValue)
@@ -485,7 +485,7 @@ function onInput(e: Event) {
             子组件用 <code>defineEmits</code> 声明可触发的事件（含类型约束），返回 <code>emit</code> 函数。
             TS 写法用<strong>对象类型</strong>：键是事件名，值是<strong>载荷元组</strong>。
           </p>
-          <pre><code>// 子组件：声明事件名 + 每个事件的参数类型
+          <pre v-code><code>// 子组件：声明事件名 + 每个事件的参数类型
 const emit = defineEmits&lt;{
   reply: [message: string]            // reply 事件，携带一个 string 参数
   'update:value': [val: number]       // 带冒号的事件名用引号包裹
@@ -500,7 +500,7 @@ function sendReply() {
         <!-- 3.2 触发 & 父监听 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">3.2 子组件触发 emit &amp; 父组件 @事件监听</h3>
-          <pre><code>// 父组件模板
+          <pre v-code><code>// 父组件模板
 &lt;ChildComponent
   :message="parentMessage"
   @reply="handleReply"                 // 监听子组件的 reply 事件
@@ -519,7 +519,7 @@ function handleReply(message: string) {
         <!-- 3.3 多参数 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">3.3 emit 传参、多参数传递、事件回调接收</h3>
-          <pre><code>// 子组件：一次 emit 传多个参数
+          <pre v-code><code>// 子组件：一次 emit 传多个参数
 emit('submit', formData, true)
 
 // 父组件：用回调接收多个参数
@@ -566,7 +566,7 @@ function onSubmit(form: FormData, flag: boolean) { /* ... */ }</code></pre>
             <li><strong>.native 已废弃</strong>：Vue2 用 <code>@click.native</code> 监听根原生事件；Vue3 移除该修饰符，
               未声明的事件会自动<strong>透传（fallthrough）</strong>到根元素</li>
           </ul>
-          <pre><code>// Vue2（已废弃）：@click.native 监听组件根元素的原生 click
+          <pre v-code><code>// Vue2（已废弃）：@click.native 监听组件根元素的原生 click
 // Vue3：click 若未在 emits 中声明，会自动透传到子组件根 DOM
 const emit = defineEmits(['submit'])  // 声明后，@submit 只触发自定义事件</code></pre>
         </div>
@@ -583,7 +583,7 @@ const emit = defineEmits(['submit'])  // 声明后，@submit 只触发自定义�
             父组件写在组件标签<strong>内部</strong>的内容，会被分发到子组件的 <code>&lt;slot /&gt;</code> 位置渲染。
             这就是"内容分发"——组件决定<strong>在哪渲染</strong>，父组件决定<strong>渲染什么</strong>。
           </p>
-          <pre v-pre><code>// 子组件 CardBox.vue
+          <pre v-code v-pre><code>// 子组件 CardBox.vue
 &lt;template&gt;
   &lt;div class="card"&gt;
     &lt;slot /&gt;   &lt;!-- 父组件传进来的内容出现在这里 --&gt;
@@ -603,7 +603,7 @@ const emit = defineEmits(['submit'])  // 声明后，@submit 只触发自定义�
             多个区域用 <code>name</code> 区分，父组件用 <code>&lt;template #name&gt;</code>（<code>#</code> 是 <code>v-slot:</code> 简写）填充。
             未命名的 <code>&lt;slot /&gt;</code> 等价于 <code>&lt;slot name="default"&gt;</code>。
           </p>
-          <pre v-pre><code>// 子组件：header / default / footer 三个插槽
+          <pre v-code v-pre><code>// 子组件：header / default / footer 三个插槽
 &lt;template&gt;
   &lt;header&gt;&lt;slot name="header" /&gt;&lt;/header&gt;
   &lt;main&gt;&lt;slot /&gt;&lt;/main&gt;            &lt;!-- 默认插槽 --&gt;
@@ -624,7 +624,7 @@ const emit = defineEmits(['submit'])  // 声明后，@submit 只触发自定义�
           <p style="color:var(--color-text-dim); line-height:1.8;">
             <code>&lt;slot&gt;</code> 标签<strong>内部</strong>写的内容是"后备内容"——当父组件没提供该插槽时才显示。
           </p>
-          <pre v-pre><code>// 子组件：没传 submit 插槽时显示默认按钮
+          <pre v-code v-pre><code>// 子组件：没传 submit 插槽时显示默认按钮
 &lt;button&gt;
   &lt;slot name="submit"&gt;提交&lt;/slot&gt;   &lt;!-- 后备：默认文字"提交" --&gt;
 &lt;/button&gt;
@@ -639,7 +639,7 @@ const emit = defineEmits(['submit'])  // 声明后，@submit 只触发自定义�
             普通插槽父组件拿不到子组件数据。作用域插槽让子组件<strong>把数据通过 slot 传给父组件</strong>，
             父组件拿到数据后<strong>自己决定怎么渲染</strong>——这是封装列表/表格/轮播等可复用组件的核心。
           </p>
-          <pre v-pre><code>// 子组件：把 item / index 通过 slot 传出去
+          <pre v-code v-pre><code>// 子组件：把 item / index 通过 slot 传出去
 &lt;template&gt;
   &lt;ul&gt;
     &lt;li v-for="(item, index) in items" :key="item.id"&gt;
@@ -655,7 +655,7 @@ const emit = defineEmits(['submit'])  // 声明后，@submit 只触发自定义�
           <p style="color:var(--color-text-dim); line-height:1.8;">
             父组件用 <code>#default="{ item, index }"</code> 解构接收；TS 中可用<strong>泛型</strong>约束子组件传出的数据结构。
           </p>
-          <pre v-pre><code>// 子组件：用泛型约束 slot props 类型
+          <pre v-code v-pre><code>// 子组件：用泛型约束 slot props 类型
 import type { Slot } from 'vue'
 defineSlots&lt;{
   default(props: { item: User; index: number }): Slot  // 类型约束！
@@ -704,7 +704,7 @@ defineSlots&lt;{
             <li><strong>作用域穿透</strong>：多层嵌套时，内层作用域插槽可把数据<strong>继续向外传递</strong>，父组件始终能拿到最底层数据</li>
             <li><strong>插槽数据来源</strong>：slot props 永远来自<strong>定义该 slot 的子组件</strong>，而非父组件</li>
           </ul>
-          <pre v-pre><code>// 动态插槽名
+          <pre v-code v-pre><code>// 动态插槽名
 &lt;template #[tabName]&gt;动态内容&lt;/template&gt;
 
 // 作用域穿透：中间层把数据继续传出去
@@ -731,7 +731,7 @@ defineSlots&lt;{
           <p style="color:var(--color-text-dim); line-height:1.8;">
             组件上的 <code>v-model</code> 本质是语法糖，编译为<strong>一个 prop（默认 modelValue）+ 一个事件（update:modelValue）</strong>。
           </p>
-          <pre v-pre><code>// 父组件
+          <pre v-code v-pre><code>// 父组件
 &lt;Child v-model="val" /&gt;
 
 // 完全等价于
@@ -750,7 +750,7 @@ emit('update:modelValue', newValue)   // 写入时通知父组件</code></pre>
             <code>defineModel()</code> 是 Vue 3.4 新增编译宏，一行代码生成"prop + emit"的完整定义。
             <strong>编译原理</strong>：它返回一个 ref，读取时取 <code>modelValue</code> prop，写入时自动 <code>emit('update:modelValue', v)</code>。
           </p>
-          <pre><code>// 子组件：一行替代 defineProps + defineEmits
+          <pre v-code><code>// 子组件：一行替代 defineProps + defineEmits
 const model = defineModel&lt;string&gt;()
 
 // model.value 可读可写
@@ -760,7 +760,7 @@ const model = defineModel&lt;string&gt;()
         <!-- 5.3 TS & 默认值 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">5.3 defineModel TS 类型约束 &amp; 默认值设置</h3>
-          <pre><code>// 泛型约束类型
+          <pre v-code><code>// 泛型约束类型
 const model = defineModel&lt;string&gt;()
 
 // 设置默认值（父组件不传时使用）
@@ -776,7 +776,7 @@ const model = defineModel&lt;string&gt;({ required: true })</code></pre>
           <p style="color:var(--color-text-dim); line-height:1.8;">
             通过给 <code>v-model</code> 加参数名，可同时绑定多个字段，每个都编译成独立的 prop/emit 对。
           </p>
-          <pre><code>// 子组件：命名 defineModel
+          <pre v-code><code>// 子组件：命名 defineModel
 const count = defineModel&lt;number&gt;('count')
 const checked = defineModel&lt;boolean&gt;('checked')
 
@@ -791,7 +791,7 @@ const checked = defineModel&lt;boolean&gt;('checked')
             内置修饰符 <code>.trim</code> / <code>.number</code> / <code>.lazy</code> 可用。
             自定义修饰符：用 <code>defineModel</code> 的<strong>数组解构</strong>取出 <code>modifiers</code>，再用 <code>set</code> 选项在写入时转换。
           </p>
-          <pre><code>// 子组件：声明 capitalize 修饰符，写入时首字母大写
+          <pre v-code><code>// 子组件：声明 capitalize 修饰符，写入时首字母大写
 const [model, modifiers] = defineModel&lt;string, 'capitalize'&gt;({
   set(value) {
     if (modifiers.capitalize) {
@@ -812,7 +812,7 @@ const [model, modifiers] = defineModel&lt;string, 'capitalize'&gt;({
         <!-- 5.6 标准封装方案 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">5.6 自定义表单组件 &amp; 弹窗显隐 标准封装方案</h3>
-          <pre><code>// 场景1：自定义表单输入组件
+          <pre v-code><code>// 场景1：自定义表单输入组件
 // &lt;MyInput v-model="username" /&gt;
 const value = defineModel&lt;string&gt;()
 // 模板：&lt;input :value="value" @input="value = $event.target.value" /&gt;
@@ -844,7 +844,7 @@ const open = defineModel&lt;boolean&gt;()
             祖先组件用 <code>provide(key, value)</code> "提供"数据，任意<strong>后代</strong>组件用
             <code>inject(key)</code> 直接"注入"——无需一层层传 Props。
           </p>
-          <pre><code>// 祖先组件
+          <pre v-code><code>// 祖先组件
 import { provide } from 'vue'
 const theme = ref('dark')
 provide('theme', theme)
@@ -861,7 +861,7 @@ const theme = inject('theme')</code></pre>
             当 A→B→C→D 都需要同一份数据时，用 Props 要每层都写一遍（"透传"），
             既冗余又易错。<code>provide/inject</code> 让 A 直接提供、D 直接注入，中间层完全无感。
           </p>
-          <pre v-pre><code>// 没有 provide/inject：每层都要透传
+          <pre v-code v-pre><code>// 没有 provide/inject：每层都要透传
 &lt;A :theme="theme"&gt;
   &lt;B :theme="theme"&gt;
     &lt;C :theme="theme"&gt;
@@ -879,7 +879,7 @@ const theme = inject('theme')</code></pre>
             但如果 provide 的是<strong>普通值</strong>（如字符串、数字），它<strong>不是响应式的</strong>——
             祖先后续修改，后代不会更新。
           </p>
-          <pre><code>// ✅ 响应式：provide ref，后代同步更新
+          <pre v-code><code>// ✅ 响应式：provide ref，后代同步更新
 const theme = ref('dark')
 provide('theme', theme)
 
@@ -895,7 +895,7 @@ provide('version', version)   // 之后 version 变了，inject 方不变</code>
             后代可以修改 provide 的响应式对象，这会"污染"全局数据流。用 <code>readonly()</code> 包裹后再 provide，
             后代只能读不能改，保持数据来源单一。
           </p>
-          <pre><code>import { provide, readonly } from 'vue'
+          <pre v-code><code>import { provide, readonly } from 'vue'
 const theme = ref('dark')
 // readonly 包裹：后代 inject 到的是只读代理，改它会报错
 provide('theme', readonly(theme))</code></pre>
@@ -908,7 +908,7 @@ provide('theme', readonly(theme))</code></pre>
             字符串 key 在多模块/第三方库中容易重名冲突。企业级做法是用 <strong>Symbol</strong> 作为 key，
             保证全局唯一、不可被意外覆盖。
           </p>
-          <pre><code>// 单独建一个 keys 文件，导出 Symbol
+          <pre v-code><code>// 单独建一个 keys 文件，导出 Symbol
 // injectionKeys.ts
 export const ThemeKey = Symbol('theme')
 export const UserKey = Symbol('user')
@@ -965,7 +965,7 @@ const theme = inject(ThemeKey)</code></pre>
             <code>:is</code> 可接收：组件对象、组件名字符串、或 <code>null/false</code>（表示不渲染）。
             常用于 Tab 切换、步骤条、仪表盘。
           </p>
-          <pre><code>import TabUser from './TabUser.vue'
+          <pre v-code><code>import TabUser from './TabUser.vue'
 import TabReport from './TabReport.vue'
 
 const tabs = { user: TabUser, report: TabReport }
@@ -982,7 +982,7 @@ const activeTab = ref('user')
             默认动态组件切换时<strong>旧组件销毁、新组件创建</strong>，所有状态（输入框、滚动位置）丢失。
             <code>&lt;KeepAlive&gt;</code> 包裹后，已渲染过的组件被<strong>缓存</strong>，切换回来状态保留。
           </p>
-          <pre><code>&lt;KeepAlive&gt;
+          <pre v-code><code>&lt;KeepAlive&gt;
   &lt;component :is="tabs[activeTab]" /&gt;
 &lt;/KeepAlive&gt;</code></pre>
         </div>
@@ -1012,7 +1012,7 @@ const activeTab = ref('user')
               </tr>
             </tbody>
           </table>
-          <pre><code>// 组件需有 name 选项（或文件名即 name）才能被 include/exclude 匹配
+          <pre v-code><code>// 组件需有 name 选项（或文件名即 name）才能被 include/exclude 匹配
 &lt;KeepAlive include="TabUser,TabReport" :max="3"&gt;
   &lt;component :is="activeTab" /&gt;
 &lt;/KeepAlive&gt;</code></pre>
@@ -1025,7 +1025,7 @@ const activeTab = ref('user')
             被 KeepAlive 缓存的组件<strong>不会走 mounted/unmounted</strong>，而是
             <strong>onActivated（从缓存激活）</strong>与 <strong>onDeactivated（放回缓存）</strong>。
           </p>
-          <pre><code>import { onActivated, onDeactivated } from 'vue'
+          <pre v-code><code>import { onActivated, onDeactivated } from 'vue'
 
 onActivated(() =&gt; {
   console.log('组件被激活，可刷新数据')
@@ -1042,7 +1042,7 @@ onDeactivated(() =&gt; {
             缓存带来副作用：<strong>旧状态残留</strong>（如表单填了一半切走再回来还在）。
             解决方案：在 <code>onActivated</code> 里<strong>重置/重新拉取</strong>数据。
           </p>
-          <pre><code>import { onActivated } from 'vue'
+          <pre v-code><code>import { onActivated } from 'vue'
 
 // 每次激活时清空表单，避免旧数据残留
 onActivated(() =&gt; {
@@ -1067,7 +1067,7 @@ onActivated(() =&gt; {
             大型应用不必一次性加载所有组件。<code>defineAsyncComponent</code> + 动态 <code>import()</code>
             把组件<strong>拆成独立 chunk</strong>，<strong>用到时才加载</strong>，显著减小首屏体积、加快首屏渲染。
           </p>
-          <pre><code>import { defineAsyncComponent } from 'vue'
+          <pre v-code><code>import { defineAsyncComponent } from 'vue'
 
 // 基础用法：传入返回 Promise 的工厂函数
 const AsyncComp = defineAsyncComponent(() =&gt;
@@ -1078,7 +1078,7 @@ const AsyncComp = defineAsyncComponent(() =&gt;
         <!-- 8.2 配置 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">8.2 defineAsyncComponent 高级配置：加载动画 / 错误兜底 / 延迟</h3>
-          <pre><code>const AsyncComp = defineAsyncComponent({
+          <pre v-code><code>const AsyncComp = defineAsyncComponent({
   loader: () =&gt; import('./HeavyComponent.vue'),
   loadingComponent: LoadingSpinner,   // 加载中显示
   errorComponent: ErrorDisplay,       // 加载失败显示
@@ -1094,7 +1094,7 @@ const AsyncComp = defineAsyncComponent(() =&gt;
             <code>&lt;Suspense&gt;</code> 协调异步组件的加载状态：默认插槽放异步内容，
             <code>#fallback</code> 放加载中占位 UI；若加载出错，还可用 <code>#error</code> 插槽兜底。
           </p>
-          <pre v-pre><code>&lt;Suspense&gt;
+          <pre v-code v-pre><code>&lt;Suspense&gt;
   &lt;!-- 加载完成后显示 --&gt;
   &lt;AsyncComp /&gt;
 
@@ -1111,7 +1111,7 @@ const AsyncComp = defineAsyncComponent(() =&gt;
         <!-- 8.4 路由懒加载 -->
         <div class="card" style="margin-top:16px;">
           <h3 style="margin-top:0;">8.4 路由懒加载 &amp; 大组件懒加载实战落地</h3>
-          <pre><code>// 路由懒加载：每个路由拆成独立 chunk，进入页面才加载
+          <pre v-code><code>// 路由懒加载：每个路由拆成独立 chunk，进入页面才加载
 const routes = [
   { path: '/user', component: () =&gt; import('./views/UserPage.vue') },
   { path: '/report', component: () =&gt; import('./views/ReportPage.vue') }
