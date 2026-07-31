@@ -212,7 +212,8 @@ const codeRequest = `// src/request.ts — axios 统一请求封装
 //    2. 请求拦截器：自动携带 Authorization token
 //    3. 响应拦截器：统一错误处理 + token 过期自动刷新
 
-import axios, { type AxiosInstance, type InternalAxiosRequestConfig, type AxiosResponse } from 'axios'
+// ⚠️ 以下为「axios 统一封装」教学示例，仅作展示（浏览器端未安装 axios，避免 dev 解析报错）
+// import axios, { type AxiosInstance, type InternalAxiosRequestConfig, type AxiosResponse } from 'axios'
 
 // ═══ 1. 创建 axios 实例 ═══
 const request: AxiosInstance = axios.create({
