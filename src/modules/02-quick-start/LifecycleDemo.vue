@@ -67,17 +67,20 @@ onMounted(() => {
 
 // --- onBeforeUpdate：数据变化，DOM 更新前 ---
 // 每次响应式数据变化且 DOM 更新之前触发
+// ⚠️ 致命禁忌：绝对不能在这里修改「被模板渲染依赖」的响应式数据（如 lifecycleLog）！
+//    否则会形成 更新 → 改数据 → 再更新 → 再改数据 的同步无限递归，最终 Maximum call stack size exceeded
+//    所以这里只用普通变量计数 + console 输出，不碰响应式 lifecycleLog
 let updateCount = 0
 onBeforeUpdate(() => {
   updateCount++
-  log(`onBeforeUpdate (#${updateCount}) —— 数据已变，DOM 即将更新`, '🔄')
+  console.log(`[Lifecycle] onBeforeUpdate (#${updateCount}) —— 数据已变，DOM 即将更新`)
 })
 
 // --- onUpdated：DOM 已更新 ---
 // 数据变化导致的 DOM 更新完成后触发
-// ⚠️ 不要在 onUpdated 中修改数据 → 可能导致无限循环！
+// ⚠️ 同样禁止在内部修改响应式数据（否则无限更新循环）。此处只 console.log，不写 lifecycleLog
 onUpdated(() => {
-  log(`onUpdated (#${updateCount}) —— DOM 已更新完成`, '📄')
+  console.log(`[Lifecycle] onUpdated (#${updateCount}) —— DOM 已更新完成`)
 })
 
 // --- onBeforeUnmount：组件即将卸载（★ 最重要）---

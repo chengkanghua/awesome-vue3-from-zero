@@ -10,7 +10,7 @@
  * 所有演示组件均为真实 .vue 文件，贴近生产环境用法。
  */
 
-import { ref, defineAsyncComponent } from 'vue'
+import { ref, shallowRef, defineAsyncComponent } from 'vue'
 import TabUser from './TabUser.vue'
 import TabReport from './TabReport.vue'
 import TabSettings from './TabSettings.vue'
@@ -19,7 +19,10 @@ import TabSettings from './TabSettings.vue'
 // 生产环境常见场景：Tab 切换、多步骤表单、仪表盘面板切换
 // 每个 Tab 是一个独立的 .vue 文件，通过 import 引入
 const dynamicTabs = [TabUser, TabReport, TabSettings]
-const dynamicActive = ref(TabUser)
+// 组件定义（函数/对象）不应被 reactive 深度代理，否则触发
+// "Vue received a Component that was made a reactive object" 警告。
+// 用 shallowRef：只对 .value 整体替换做响应，不深层代理组件内部。
+const dynamicActive = shallowRef(TabUser)
 const dynamicIndex = ref(0)
 
 function switchDynamic(index: number) {
@@ -31,7 +34,7 @@ function switchDynamic(index: number) {
 // 同一批 .vue 组件，只是外面包了 <KeepAlive>，效果完全不同
 // 组件定义相同，但 KeepAlive 内的实例是独立的（不会和第 1 节共享状态）
 const kaTabs = [TabUser, TabReport, TabSettings]
-const kaActive = ref(TabUser)
+const kaActive = shallowRef(TabUser)
 const kaIndex = ref(0)
 
 function switchKA(index: number) {
