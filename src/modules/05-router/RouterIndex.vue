@@ -79,7 +79,11 @@ const RouterInfoDemo = defineComponent({
     const info = computed(() => ({
       path: route.path,
       name: route.name,
+      // params：动态路由片段（路径的一部分），如路由配置 /user/:id，访问 /user/123 时 params = { id: '123' }
+      //         —— 必须在路由表里声明，属于「路径结构」，刷新/书签后仍保留，适合标识资源（id、slug）
       params: route.params,
+      // query：URL 问号后的键值对，如 /user/123?tab=profile&from=home 时 query = { tab: 'profile', from: 'home' }
+      //         —— 不属于路径结构、可任意追加，刷新后仍保留，适合传「可选/筛选」参数（分页、排序、来源）
       query: route.query
     }))
     return () => h('div', { class: 'demo-area', style: 'margin-top:12px;' }, [
@@ -269,6 +273,7 @@ console.log(route.query.page)  // ?page=1 查询参数</code></pre>
       <section id="router-navigation" style="margin-top: 40px;">
         <div class="section-title"><h2>4. 编程式导航</h2></div>
         <div class="card">
+            <!-- 模板里直接写变量名当标签，Vue 会把它当作组件渲染 defineComponent 返回的对象-->
           <NavigationDemo />
         </div>
       </section>

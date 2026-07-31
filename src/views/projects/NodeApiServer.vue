@@ -44,11 +44,13 @@ const codeServer = `// server.js — Node.js 原生 http 模块搭建 API 服务
 //    5. JWT 鉴权 → 理解无状态认证
 //    6. CORS 跨域 → 理解浏览器同源策略
 
-import http from 'node:http'
-import { readFile, writeFile } from 'node:fs/promises'
-import { join, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import jwt from 'jsonwebtoken'
+// ⚠️ 以下为 Node.js 后端代码，仅在 Node 环境运行，浏览器/Vite 无法解析。
+//    这里改为注释仅作展示，避免 dev 启动时报 "could not be resolved"。
+// import http from 'node:http'
+// import { readFile, writeFile } from 'node:fs/promises'
+// import { join, dirname } from 'node:path'
+// import { fileURLToPath } from 'node:url'
+// import jwt from 'jsonwebtoken'
 
 // ── 常量 ──
 const PORT = 3456
@@ -411,7 +413,7 @@ function handlePreflight(req: http.IncomingMessage, res: http.ServerResponse): b
   return false
 }
 
-// ★★★ 创建 HTTP Server ★★★
+// ══ 以下为 codeServer 展示字符串内容（Node 端代码，仅作教学展示，不在浏览器执行）══
 const server = http.createServer(async (req, res) => {
   const startTime = Date.now()
   const { method, url } = req

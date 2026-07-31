@@ -10,43 +10,86 @@
  *  - 全栈 Vue3 + Node 项目
  */
 
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 
 // ==================== 项目一：TodoList ====================
+// ── 类型定义 ──
+// interface 声明 Todo 的「形状」：id 唯一标识、text 内容、completed 完成状态
 interface Todo {
   id: number
   text: string
   completed: boolean
 }
-const todos = ref<Todo[]>([
+
+// 默认种子数据（仅在 localStorage 无记录时使用）
+const defaultTodos: Todo[] = [
   { id: 1, text: '学习 Vue3 基础', completed: true },
   { id: 2, text: '掌握组件化开发', completed: false },
   { id: 3, text: '完成项目实战', completed: false }
-])
+]
+
+// 初始化时从 localStorage 读取；有记录则覆盖默认值，实现「刷新不丢失」
+// JSON.parse 失败时回退到默认数据（容错）
+function loadTodos(): Todo[] {
+  const saved = localStorage.getItem('todos')
+  if (!saved) return defaultTodos
+  try {
+    return JSON.parse(saved) as Todo[]
+  } catch {
+    return defaultTodos
+  }
+}
+
+// ref<Todo[]>()：用泛型参数指定 ref 内部是 Todo 数组，获得完整类型推导
+// 初始值来自 loadTodos()，而非写死的数组 —— 这就是持久化的「读取」环节
+const todos = ref<Todo[]>(loadTodos())
+
+// 持久化「写入」：todos 任意变化（增删改，含嵌套 completed）都自动写回 localStorage
+// deep: true 保证对象内部字段变化也能触发
+watch(todos, (val) => {
+  localStorage.setItem('todos', JSON.stringify(val))
+}, { deep: true })
+
+// 输入框绑定的临时文本；空字符串初始值
 const newTodo = ref('')
+
+// ref 联合类型 <'all' | 'active' | 'completed'>：限制取值只能是这三种，编译期防错
+// 初始为 'all'（全部）
 const todoFilter = ref<'all' | 'active' | 'completed'>('all')
 
+// computed：派生状态（依赖 todos / todoFilter，自动追踪并缓存）
+// 读取时用 .value（脚本里），模板里可省略 .value
 const filteredTodos = computed(() => {
   switch (todoFilter.value) {
-    case 'active': return todos.value.filter(t => !t.completed)
-    case 'completed': return todos.value.filter(t => t.completed)
-    default: return todos.value
+    case 'active': return todos.value.filter(t => !t.completed)         // 仅未完成
+    case 'completed': return todos.value.filter(t => t.completed)       // 仅已完成
+    default: return todos.value                                          // 'all' 返回全部
   }
 })
+
+// 统计「未完成 / 已完成」数量，同样基于 todos 派生
 const activeCount = computed(() => todos.value.filter(t => !t.completed).length)
 const completedCount = computed(() => todos.value.filter(t => t.completed).length)
 
+// 新增：先 trim 去空，空值直接 return；push 新对象（id 用时间戳保证唯一）
 function addTodo() {
   const text = newTodo.value.trim()
   if (!text) return
   todos.value.push({ id: Date.now(), text, completed: false })
-  newTodo.value = ''
+  console.log(todos.value)
+  newTodo.value = ''   // 清空输入框
 }
+
+// 删除：用 filter 返回「排除该 id」的新数组（不可变更新，推荐写法）
 function removeTodo(id: number) { todos.value = todos.value.filter(t => t.id !== id) }
+
+// 切换完成状态：find 拿到同一引用后直接改 .completed（数组元素对象是可变的）
 function toggleTodo(id: number) {
   const todo = todos.value.find(t => t.id === id)
   if (todo) todo.completed = !todo.completed
 }
+
+// 清空已完成：保留未完成项，重新赋值（不可变更新）
 function clearCompleted() { todos.value = todos.value.filter(t => !t.completed) }
 
 // ==================== 项目二：后台管理 ====================
@@ -251,6 +294,24 @@ onBeforeUnmount(() => {
             <button class="btn btn-primary" @click="addTodo">添加</button>
           </div>
           <div style="display:flex; gap:8px; margin-bottom:16px;">
+            <!--
+              as const 是 TS 的「常量断言」：
+              · 不加 as const 时，['all','active','completed'] 被推断为 string[]（宽泛的字符串数组），
+                遍历出来的 f 类型是 string，和 todoFilter 的联合类型 'all'|'active'|'completed' 不直接兼容。
+              · 加 as const 后，数组被「冻结」为只读元组，元素类型收窄成精确字面量 'all' | 'active' | 'completed'，
+                此时 f 的类型与 todoFilter 完全匹配，@click="todoFilter=f" 才不会报类型错误。
+              简记：as const = 把「可变的宽泛类型」钉死成「不可变的精确字面量类型」。
+            -->
+
+            <!--
+            为什么没有 active() / all() 之类的函数？
+            因为「切换筛选」本质是「修改响应式状态」，而不是「调用某个处理函数」。
+            · @click="todoFilter=f" 等价于在点击事件里执行 todoFilter.value = f
+              （模板中 ref 可省略 .value，f 是当前遍历到的 'all'|'active'|'completed'）
+            · 直接给 todoFilter 赋新值，它就变成了新的筛选条件
+            · 而视图里 v-if / filteredTodos 都依赖 todoFilter，Vue 的响应式系统会自动重新计算并刷新列表
+            即：改状态 → 派生 computed 重算 → 视图自动更新，无需手动写「切换函数」。
+          -->
             <button v-for="f in (['all','active','completed'] as const)" :key="f"
                     class="btn" style="font-size:13px;"
                     :class="todoFilter===f?'btn-primary':'btn-secondary'"

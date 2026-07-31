@@ -36,6 +36,10 @@ function resetTimer() {
       <!-- 倒计时显示 -->
       <div style="text-align:center; margin-bottom:16px;">
         <div style="font-size:48px; font-weight:700; color:var(--color-primary); font-family:monospace;">
+          <!--
+            String(elapsed)      : 将响应式数字 elapsed 转成字符串，避免数字类型下 padStart 报错
+            .padStart(2, '0')    : 左侧补零至 2 位，例如 5 → "05"，保证倒计时始终两位显示
+          -->
           {{ String(elapsed).padStart(2, '0') }}
         </div>
         <div style="font-size:13px; color:var(--color-text-dim); margin-top:4px;">秒</div>

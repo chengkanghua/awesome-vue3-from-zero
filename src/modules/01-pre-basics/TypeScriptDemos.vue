@@ -3776,17 +3776,18 @@ export interface PaginatedResponse<T> {
 // ═══════════════════════════════════════════════
 // 核心能力：token 自动注入 / 401 跳转登录 / 统一错误处理
 
-import axios, {
-  AxiosInstance,
-  AxiosRequestConfig,
-  InternalAxiosRequestConfig,
-  AxiosError,
-} from "axios"
+// ⚠️ 以下为「axios 封装」教学示例，仅作展示（浏览器端未安装 axios，避免 dev 解析报错）
+// import axios, {
+//   AxiosInstance,
+//   AxiosRequestConfig,
+//   InternalAxiosRequestConfig,
+//   AxiosError,
+// } from "axios"
 import type { ApiResponse } from "@/types/api"
 import { useAuthStore } from "@/stores/auth"
 
-// ─── 创建 axios 实例 ───
-const http: AxiosInstance = axios.create({
+// ─── 以下为「axios 实例 + 拦截器」教学示例，仅作展示（未安装 axios，避免 dev 解析/运行报错）───
+/* const http: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE || "http://localhost:3000/api",
   timeout: 10_000,
   headers: { "Content-Type": "application/json" },
@@ -3856,7 +3857,7 @@ export async function del<T>(url: string): Promise<ApiResponse<T>> {
 }
 
 export { http, axios }
-export type { AxiosRequestConfig, InternalAxiosRequestConfig, AxiosError }
+export type { AxiosRequestConfig, InternalAxiosRequestConfig, AxiosError } */
 
 // ═══════════════════════════════════════════════
 // 📁 api/user.ts —— 用户相关 API 调用
@@ -5209,9 +5210,11 @@ const codeTS12_2 = `// =============================================
 // ═══════════════════════════════════════════════
 // Vitest = 原生支持 TS/ESM + Vite 同构配置 + 极速 HMR
 
-import { describe, it, expect, beforeEach, vi } from "vitest"
+// ⚠️ 以下为「Vitest 单元测试」教学示例，仅作展示（未安装 vitest，避免 dev 解析报错）
+// import { describe, it, expect, beforeEach, vi } from "vitest"
 
-// ── 被测函数（来自 utils） ──
+// ── 以下为「Vitest 单元测试 + vitest.config」教学示例，仅作展示（未安装 vitest，避免 dev 报错）───
+/* ── 被测函数（来自 utils） ──
 function formatCurrency(amount: number, locale = "zh-CN"): string {
   if (amount < 0) throw new Error("金额不能为负")
   return new Intl.NumberFormat(locale, {
@@ -5268,7 +5271,8 @@ describe("parsePagination", () => {
 })
 
 // ── vitest.config.ts ──
-import { defineConfig } from "vitest/config"
+// ⚠️ 教学示例，仅作展示（未安装 vitest，避免 dev 解析报错）
+// import { defineConfig } from "vitest/config"
 import { resolve } from "path"
 
 export default defineConfig({
@@ -5290,7 +5294,7 @@ export default defineConfig({
   resolve: {
     alias: { "@": resolve(__dirname, "src") },
   },
-})
+}) */
 
 // 📌 scripts:
 // "test": "vitest run"               // 单次运行（CI）
@@ -5849,8 +5853,8 @@ getProp(u2, "email")  // ❌ 编译错误
 // ❹ TS7016：「第三方库类型缺失」
 // ═══════════════════════════════════════════════
 
-// ❌ 典型场景
-import _ from "lodash"
+// ❌ 典型场景（教学示例，仅作展示；未安装 lodash，避免 dev 解析报错）
+// import _ from "lodash"
 // TS7016: Could not find a declaration file for module 'lodash'.
 // Try \`npm i --save-dev @types/lodash\` if it exists.
 

@@ -19,12 +19,20 @@ const vFocus = {
 }
 
 // v-permission 指令 —— 权限控制
+// ⚠️ 教学坑点：指令钩子只在对应时机执行一次。
+//    若只在 mounted 里判断，后续数据变化不会重新生效（本 demo 最初就因为这个 bug 切角色无反应）。
+//    正确做法：把判断逻辑抽成 apply()，在 mounted 和 updated 两个钩子里都调用。
+function applyPermission(el: HTMLElement, binding: { value: string }) {
+  // binding.value 传入的是实际权限值（如 permission.value）；不匹配则隐藏
+  el.style.display = binding.value === 'admin' ? '' : 'none'
+}
 const vPermission = {
   mounted(el: HTMLElement, binding: { value: string }) {
-    // 如果用户权限不匹配，隐藏元素
-    if (binding.value !== 'admin') {
-      el.style.display = 'none'
-    }
+    applyPermission(el, binding)
+  },
+  updated(el: HTMLElement, binding: { value: string }) {
+    // 响应式数据变化后重新判断，否则切换角色不会生效
+    applyPermission(el, binding)
   }
 }
 
@@ -58,7 +66,14 @@ const vFocus = {
           切换角色
         </button>
       </p>
-      <div v-permission="'admin'"
+      <!--
+        v-permission="permission" 语法解析：
+        · v-permission  → 自定义指令名（对应脚本里的 vPermission 变量，Vue 自动把 vXxx 映射为 v-xxx）
+        · =            → 动态绑定（非字符串字面量）；若写成 v-permission="'admin'" 则传的是固定字符串 'admin'
+        · "permission" → 绑定的是脚本中的响应式变量 permission（ref），其值 'admin' / 'user' 会作为 binding.value 传入指令
+        · 指令内部在 mounted + updated 钩子里读取 binding.value，与 'admin' 比对决定 el.style.display，实现动态显隐
+      -->
+      <div v-permission="permission"
            style="padding:12px; background:rgba(239,68,68,0.1); border:1px dashed var(--color-danger); border-radius:8px;">
         🔒 此区域仅管理员可见 [admin]
       </div>
