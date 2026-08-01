@@ -34,6 +34,10 @@ const unrefDisplay = computed(() =>
 // ==================== 3. isRef / isReactive ====================
 const checkRef = ref(10)
 const checkReactive = reactive({ a: 1 })
+// checkDisplay 是一个 computed：把 isRef / isReactive 两个类型判断的结果拼接成字符串
+// 作用：① 自动追踪 checkRef / checkReactive 的响应式依赖（本例为常量只是演示），
+//       依赖变化时结果会自动重新计算；② 直接在模板里 {{ checkDisplay }} 显示判断结果，
+//       无需手动维护一个冗余的显示变量。computed 本身只读（getter），返回最新派生值。
 const checkDisplay = computed(() =>
   `isRef(checkRef) = ${isRef(checkRef)}, isReactive(checkReactive) = ${isReactive(checkReactive)}`
 )

@@ -24,6 +24,8 @@ function getInputValue() {
 }
 
 // ==================== 2. v-for 中的 ref ====================
+// 用于收集 v-for 渲染出的多个 DOM 元素：
+// 数组元素类型是 (HTMLElement | null)，null 对应 Vue 卸载时传给 ref 函数的空值
 const listRef = ref<(HTMLElement | null)[]>([])
 const itemCount = ref(0)
 
@@ -38,7 +40,10 @@ const tickMsg = ref('')
 
 async function demonstrateNextTick() {
   tickMsg.value = '修改了数据...'
-  // nextTick 确保 DOM 更新完成后再执行
+  // nextTick：等待 Vue 把这次数据变更对应的 DOM 真正刷新完成后再继续
+  // 适用场景：改完数据后需要立即「读/操作」更新后的真实 DOM
+  // （如读取元素尺寸 getBoundingClientRect、聚焦、滚动、初始化图表等）
+  // 若只是让界面自己重渲染，模板会自动响应，无需手动 nextTick
   await nextTick()
   tickMsg.value = 'DOM 已更新完毕！✅'
 }
@@ -58,6 +63,17 @@ async function demonstrateNextTick() {
     <div class="demo-area">
       <h4>2. v-for 中的 ref</h4>
       <ul>
+        <!--
+          函数式模板引用（function ref）：v-for 中收集一组元素
+          · :ref 绑定的是函数，Vue 在每次挂载/更新该元素时把当前元素作为 el 传入；
+            元素卸载时会再调用一次并传入 null（用于清理）
+          · el => { if (el) ... }：用 if (el) 做空值保护，避免卸载时 el 为 null 报错
+          · listRef[i-1] = el：v-for="i in 3" 中 i 从 1 开始（1/2/3），
+            所以用 i-1 把下标映射成 0/1/2，按顺序存入数组
+          · el as HTMLElement：TS 类型断言，ref 回调里 el 可能是 ComponentPublicInstance，
+            此处确定是 DOM 元素，断言为 HTMLElement 以消除类型报错
+          · 注意用「按索引赋值」而不是 push，否则更新时会重复 push 导致数组膨胀
+        -->
         <li v-for="i in 3" :key="i" :ref="el => { if (el) listRef[i-1] = el as HTMLElement }">
           列表项 {{ i }}
         </li>
